@@ -7,11 +7,12 @@ title: Krunal Raval  # the website title (if blank, full name will be used inste
 first_name: Krunal
 middle_name: 
 last_name: Raval
-email: raval@mat.uniroma2.it
+email: ravalkrunal48@gmail.com
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
+  Krunal Raval, computational geometry and simulation engineer: CAD geometry, splines, isogeometric analysis and machine learning for simulation.
 
 footer_text: >
-keywords: Krunal Raval, Marie Sklodowska-Curie Fellow, University of Rome 'Tor Vergata', Isogeometric Analysis, Tchebycheffian B-splines, Locally Refined B-splines  # add your own keywords or leave empty
+keywords: Krunal Raval, computational geometry, CAD, simulation, machine learning, isogeometric analysis, splines, LR B-splines, Tchebycheffian B-splines  # add your own keywords or leave empty
 
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: ⚛️  # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
@@ -65,7 +66,7 @@ og_image: # The site-wide (default for all links) Open Graph preview image
 # Social integration
 # -----------------------------------------------------------------------------
 
-github_username:  # your GitHub user name RavalKrunal48
+github_username: RavalKrunal48 # your GitHub user name
 gitlab_username: # your GitLab user name
 twitter_username: # your Twitter handle
 mastodon_username: # your mastodon instance+username in the format instance.tld/@username

@@ -2,7 +2,7 @@
 layout: about
 title: About
 permalink: /
-subtitle: <a href='#'>krunalshailesh.raval@unifi.it</a>
+subtitle: Algorithm Engineer · Computational geometry, simulation and ML · <a href='mailto:ravalkrunal48@gmail.com'>ravalkrunal48@gmail.com</a>
 
 profile:
   align: right
@@ -12,24 +12,22 @@ profile:
     <p> </p>
 
 news: true  # includes a list of news items
-selected_papers: false # includes a list of papers marked as "selected={true}"
+selected_papers: true # includes a list of papers marked as "selected={true}"
 social: true  # includes social icons at the bottom of the page
 ---
 
-\
-I am a Postdoctoral Researcher at the **University of Florence** in the Department of Mathematics and Computer Science, working with [Carlotta Giannelli](https://people.dimai.unifi.it/giannelli/) on Geometric Deep Learning for surface approximation and parametrization.
+I am a computational geometry and simulation engineer, currently an **Algorithm Engineer at Hanomi AI** in Bangalore, a start-up that generates 2D production drawings automatically from 3D CAD models. There I build the geometric algorithms and the evaluation benchmark behind that pipeline: B-rep feature handling, pose matching of similar parts, and hybrid rule-based and vision-language-model components.
 
-I earned my PhD in Mathematics from the **University of Rome “Tor Vergata”**, supported by the [GRAPES](http://grapes-network.eu/) network, a Marie Sklodowska-Curie ITN, under the supervision of [Carla Manni](http://www.mat.uniroma2.it/~manni/home_ing.html) and [Hendrik Speleers](https://www.mat.uniroma2.it/~speleers/). My thesis, titled "Non-Uniform Degree and Tchebycheffian Spline Technologies for Adaptive Isogeometric Analysis," explored innovative spline technologies for adaptive computational methods.
+Before moving to industry I spent eight years in research. As a postdoctoral researcher at the **University of Florence** (2024–2025), working with [Carlotta Giannelli](https://people.dimai.unifi.it/giannelli/), I developed anisotropic adaptive refinement in the open-source C++ library [G+Smo](https://gismo.github.io/) and learning-based surface reconstruction from 3D point clouds. I earned my PhD in Mathematics from the **University of Rome “Tor Vergata”** as a Marie Skłodowska-Curie fellow in the [GRAPES](http://grapes-network.eu/) network, under the supervision of [Carla Manni](http://www.mat.uniroma2.it/~manni/home_ing.html) and [Hendrik Speleers](https://www.mat.uniroma2.it/~speleers/), working on Tchebycheffian and non-uniform degree spline technologies for adaptive isogeometric analysis. Earlier, I completed an MSc in Computational Engineering at **Ruhr University Bochum**.
 
-Previously, I completed my MSc in Computational Engineering at **Ruhr University Bochum**, where I gained expertise in Finite Element Methods and later specialized in Isogeometric Analysis.
+This site collects my publications and, increasingly, experimental results from my work on machine learning for simulation and geometry.
 
 <br>
 
 ***
-#### Research Interests: 
-  - Isogeometric Analysis
-  - Multivariate Spline Functions
-  - Locally Refined B-splines
-  - Geometric Deep Learning
+#### Interests
+  - Computational geometry and CAD (B-rep, splines, surface reconstruction)
+  - Simulation: isogeometric analysis, finite elements, adaptive refinement
+  - Machine learning for simulation and geometry
 
 ***
