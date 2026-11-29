@@ -3,7 +3,7 @@ layout: page
 permalink: /publications/
 title: Publications
 description: 
-years: [2023,2024]
+years: [2026,2024,2023]
 nav: true
 nav_order: 1
 ---
@@ -14,5 +14,8 @@ nav_order: 1
   <h2 class="year">{{y}}</h2>
   {% bibliography -f papers -q @*[year={{y}}]* %}
 {% endfor %}
+
+  <h2 class="year">In preparation</h2>
+  {% bibliography -f papers -q @unpublished %}
 
 </div>

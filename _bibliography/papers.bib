@@ -1,6 +1,20 @@
 ---
 ---
 
+@article{biliotti2026datadriven,
+  bibtex_show={true},
+  selected={true},
+  abbr={CAD},
+  title={{A} data-driven anisotropic refinement strategy for {LR} {B}-spline surface approximation of {3D} scattered point clouds},
+  author={Biliotti, Alberto and Bracco, Cesare and Giannelli, Carlotta and Raval, Krunal},
+  journal={Computer-Aided Design},
+  volume={199},
+  pages={104134},
+  year={2026},
+  publisher={Elsevier},
+  doi={10.1016/j.cad.2026.104134},
+  html={https://www.sciencedirect.com/science/article/pii/S0010448526001041} }
+
 @article{raval2023tchebycheffian,
   bibtex_show={true},
   selected={true},
@@ -36,18 +50,21 @@
   html={https://doi.org/10.1016/j.cma.2024.117186},
   preview={lrtb_paper.gif} }
 
-@article{raval2023variabledegreeLR,
+@unpublished{raval2023variabledegreeLR,
   title={{L}ocal h-, p- and k-adaptivity with {LR} {B}-splines},
-  author={Raval, Krunal and Hiemstra, Ren\'e R. and Johannessen, Kjetil Andr\' e and Dokken, Tor},
-  journal={in preparation},
-  year={2024},
+  author={Raval, Krunal and Hiemstra, Ren\'e R. and Johannessen, Kjetil Andr\'e and Dokken, Tor},
+  note={In preparation},
   abstract={Locally Refined B-splines (LR B-splines) have proven a very flexible and powerful framework in several applications, such as, interpolation and data reconstruction,  Computer Aided Design (CAD) and IsoGeometric Analysis (IGA). In this work we extend LR B-splines to allow for non-uniform polynomial degree. This capability, combined with local \emph{h}-refinement, also allows for local \emph{k}-refinement, that is, increasing the polynomial degree as well as the smoothness at newly introduced knot lines. The novel refinement schemes are based on degree elevation of individual basis functions by means of certain two-scale relations, and lead to nested spaces. We study the properties of the introduced spaces and apply them to several two-dimensional model problems, illustrating the efficacy of the proposed adaptive refinement methodology in the context of IsoGeometric Analysis.},
 }
 
-@article{ravaldissertation,
+@phdthesis{ravaldissertation,
+  bibtex_show={true},
+  abbr={PhD},
   title={Non-uniform degree and {T}chebycheffian spline technologies for adaptive isogeometric analysis},
-  author={Raval, Krunal },
+  author={Raval, Krunal},
+  school={University of Rome "Tor Vergata"},
   year={2024},
+  pdf={Non-uniform degree and Tchebycheffian spline technologies for adaptive isogeometric analysis - Krunal Raval.pdf},
   abstract={Tchebycheffian splines are smooth piecewise functions whose pieces are drawn from (possibly different) Tchebycheff spaces, a natural generalization of algebraic polynomial spaces. They enjoy most of the properties known in the polynomial spline case. In particular, under suitable assumptions, Tchebycheffian splines admit a representation in terms of basis functions, called Tchebycheffian B-splines (TB-splines), completely analogous to polynomial B-splines.
             A particularly interesting subclass consists of Tchebycheffian splines with pieces belonging to null-spaces of constant-coefficient linear differential operators. They grant the freedom of combining polynomials with exponential and trigonometric functions with any number of individual shape parameters. Moreover, they have been recently equipped with efficient evaluation and manipulation procedures. 
             We consider the use of TB-splines with pieces belonging to null-spaces of constant-coefficient linear differential operators as an attractive substitute for standard polynomial B-splines and rational NURBS in isogeometric Galerkin methods. We discuss how to exploit the large flexibility of the geometrical and analytical features of the underlying Tchebycheff spaces according to problem-driven selection strategies. TB-splines offer a wide and robust environment for the isogeometric paradigm beyond the limits of the rational NURBS model.
@@ -56,3 +73,13 @@
             We consider their application in the context of isogeometric analysis and discuss related adaptive refinement, adopting the so-called structured mesh refinement strategy, widely used and analyzed in the classical polynomial case.
             Finally, we extend LR B-splines to allow for non-uniform polynomial degree. This capability, combined with local h-refinement, also allows for local hp-refinement, that is, increasing the polynomial degree as well as the smoothness at newly introduced knot lines. The novel refinement schemes are based on degree elevation of individual basis functions by means of certain two-scale relations, and lead to nested spaces. We apply the introduced spaces to several two-dimensional model problems, illustrating the efficacy of the proposed adaptive refinement methodology in the context of isogeometric analysis.},
 }
+
+@unpublished{raval2024linindeplr,
+  title={Optimal refinement strategies for locally linearly independent {LR} {B}-splines for isogeometric analysis},
+  author={Raval, Krunal and Patrizi, Francesco and Manni, Carla and Speleers, Hendrik},
+  note={In preparation} }
+
+@unpublished{raval2025QCmap,
+  title={Quasi-conformal surface parameterization via deep learning},
+  author={Raval, Krunal and Imperatore, Sofia and Giannelli, Carlotta},
+  note={In preparation} }
