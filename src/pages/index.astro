@@ -208,7 +208,8 @@ const sections = [
     font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 2.85rem); font-weight: 600; letter-spacing: -0.015em;
     line-height: 1.1; color: var(--text); margin-bottom: 2.25rem;
   }
-  .sec::after { content: ''; display: block; width: 3rem; height: 3px; margin-top: .9rem; border-radius: 2px; background: var(--accent2); }
+  .sec { display: flex; align-items: center; gap: 1.5rem; }
+  .sec::after { content: ''; flex: 1; height: 1px; margin-top: .35em; background: var(--line); }
   .sub { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; color: var(--text); margin: 4rem 0 1.5rem; }
   .sub.first { margin-top: 0; }
   .k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .4rem; }
