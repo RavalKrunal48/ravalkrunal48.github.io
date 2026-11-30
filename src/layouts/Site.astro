@@ -1,0 +1,37 @@
+---
+// Shared page frame: coloured sidebar (photo, name, section menu, socials) + white content column.
+import Base from './Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { profile } from '../data/profile';
+
+interface Props {
+  sections: { id: string; label: string }[];
+  back?: { href: string; label: string };
+  home?: boolean;
+  title?: string;
+  description?: string;
+}
+const { sections, back, home = false, title, description } = Astro.props;
+---
+<Base title={title} description={description}>
+  <div class="page">
+    <Sidebar sections={sections} back={back} home={home} />
+    <main id="content">
+      <slot />
+      <footer class="site-foot">
+        <p>Designed and built by {profile.name}. Set in Source Serif and Inter, built with Astro.</p>
+      </footer>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .page { padding: 0 16px; }
+  @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
+  @media (min-width: 1024px) {
+    .page { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); padding: 0; }
+    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 5rem clamp(2.5rem, 5vw, 6rem) 4rem; }
+  }
+  @media (min-width: 1440px) { main { font-size: 1.0625rem; } }
+  .site-foot { font-size: .85rem; color: var(--faint); padding-bottom: 2rem; }
+</style>

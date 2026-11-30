@@ -19,7 +19,7 @@ export const profile = {
 };
 
 export const about = [
-  'I am a computational geometry and simulation engineer with eight years of R&D across academia and industry. At **Hanomi AI** I build the geometric algorithms and the evaluation benchmark behind automated 2D drawing generation from 3D CAD models: B-rep feature handling, pose matching of similar parts, and hybrid rule-based and vision-language-model components.',
+  'I am a computational geometry and simulation engineer with eight years of R&D across academia and industry. At **Hanomi AI** I work on geometric algorithms for generating 2D production drawings automatically from 3D CAD models.',
   'Before that I worked on spline-based simulation, adaptive meshing and learning-based surface reconstruction as a postdoctoral researcher at the **University of Florence** and as a Marie Skłodowska-Curie PhD fellow at the **University of Rome “Tor Vergata”**, with research stays at SINTEF Digital in Oslo and the University of Strathclyde.',
   'I care about the step from mathematics to software that people rely on: clear benchmarks, reproducible experiments, and code that is tested against the cases that matter.',
 ];
@@ -171,26 +171,26 @@ export const projects: Project[] = [
     tags: ['LR B-splines', 'C++', 'Point clouds'],
   },
   {
-    title: 'Drawing-capability benchmark for CAD-to-drawing automation',
-    year: '2026',
-    summary:
-      'A reviewed benchmark of ~320 parts that scores generated drawings for completeness and drafter effort, with losses attributed to their cause. The release gate for every deployment.',
-    tags: ['Evaluation', 'Python', 'Industry'],
-  },
-  {
-    title: 'Pose matching for similar B-rep parts',
-    year: '2026',
-    summary:
-      'Closed-form alignment from exact inertia axes with symmetry-candidate scoring and ambiguity flags, falling back to global registration only when needed.',
-    tags: ['B-rep', 'Registration', 'Geometry'],
-  },
-  {
     title: 'Tchebycheffian B-splines for isogeometric analysis',
     year: '2023 — 2024',
     summary:
       'Spline spaces mixing polynomials with exponential and trigonometric functions, plus adaptive refinement on locally refined meshes, for more accurate PDE solutions per degree of freedom.',
     tags: ['IGA', 'MATLAB', 'Numerical PDEs'],
     link: { label: 'Paper', href: 'https://doi.org/10.1016/j.cma.2022.115648' },
+  },
+  {
+    title: 'Non-uniform degree LR B-splines',
+    year: '2022 — 2023',
+    summary:
+      'Local refinement and efficient data structures for locally refined B-splines whose polynomial degree varies across the mesh, developed during research stays at SINTEF and outperforming uniform-degree splines in engineering simulations.',
+    tags: ['LR B-splines', 'hp-refinement', 'SINTEF'],
+  },
+  {
+    title: 'Isogeometric simulation of mechanized tunnelling',
+    year: '2018 — 2020',
+    summary:
+      'A multi-patch isogeometric model of mechanized tunnelling in the Kratos Multiphysics framework, validated against FEM, with a C++ reader bringing Rhino CAD models into the analysis. MSc thesis work at Ruhr University Bochum.',
+    tags: ['IGA', 'Kratos', 'Python', 'C++'],
   },
 ];
 

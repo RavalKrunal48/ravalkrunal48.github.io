@@ -93,3 +93,18 @@ h1, h2, h3 { color: var(--text); margin: 0; }
   hyphens: manual;
   -webkit-hyphens: manual;
 }
+
+/* ---- Shared content typography (main page and case studies) ---- */
+main section { margin-bottom: 7.5rem; }
+@media (max-width: 1023.98px) { main section { margin-bottom: 5rem; padding-top: 2rem; } }
+.sec {
+  display: flex; align-items: center; gap: 1.5rem;
+  font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 2.85rem); font-weight: 600; letter-spacing: -0.015em;
+  line-height: 1.1; color: var(--text); margin-bottom: 2.25rem;
+}
+.sec::after { content: ''; flex: 1; height: 1px; margin-top: .35em; background: var(--line); }
+.sub { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; color: var(--text); margin: 4rem 0 1.5rem; }
+.sub.first { margin-top: 0; }
+.k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .4rem; }
+.lead { font-size: 1.3rem; line-height: 1.6; color: var(--text); max-width: 50rem; }
+@media (max-width: 639.98px) { .lead { font-size: 1.12rem; } }

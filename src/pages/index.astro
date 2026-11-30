@@ -1,6 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import Sidebar from '../components/Sidebar.astro';
+import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import People from '../components/People.astro';
 import { about, experience, education, skills, projects, meetings, awards, profile } from '../data/profile';
@@ -34,11 +33,7 @@ const sections = [
   { id: 'contact', label: 'Contact' },
 ];
 ---
-<Base>
-  <div class="page">
-    <Sidebar sections={sections} />
-
-    <main id="content">
+<Site sections={sections} home>
       <section id="about" aria-label="About">
         <h2 class="sec">About</h2>
         {about.map((p, i) => <p class:list={{ intro: i === 0 }} set:html={hy(md(p))} />)}
@@ -186,37 +181,14 @@ const sections = [
         </p>
       </section>
 
-      <footer>
-        <p>Designed and built by {profile.name}. Set in Source Serif and Inter, built with Astro.</p>
-      </footer>
-    </main>
-  </div>
-</Base>
+</Site>
 
 <style>
   /* Type scale: section 2.75rem serif → subsection 1.5rem serif → entry 1.2rem → detail .92rem */
-  .page { padding: 0 16px; }
-  @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
-  @media (min-width: 1024px) {
-    .page { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); padding: 0; }
-    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 5rem clamp(2.5rem, 5vw, 6rem) 4rem; }
-  }
-
-  section { margin-bottom: 7.5rem; }
-  @media (max-width: 1023.98px) { section { margin-bottom: 5rem; padding-top: 2rem; } }
-  .sec {
-    font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 2.85rem); font-weight: 600; letter-spacing: -0.015em;
-    line-height: 1.1; color: var(--text); margin-bottom: 2.25rem;
-  }
-  .sec { display: flex; align-items: center; gap: 1.5rem; }
-  .sec::after { content: ''; flex: 1; height: 1px; margin-top: .35em; background: var(--line); }
-  .sub { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; color: var(--text); margin: 4rem 0 1.5rem; }
-  .sub.first { margin-top: 0; }
-  .k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .4rem; }
-
   /* About */
   #about p { margin: 0 0 1.15rem; font-size: 1.04rem; max-width: 50rem; }
   #about p.intro { font-size: 1.3rem; line-height: 1.6; color: var(--text); margin-bottom: 1.5rem; }
+  @media (max-width: 639.98px) { #about p.intro { font-size: 1.12rem; } }
 
   /* Entries: experience, education, awards */
   .entries { list-style: none; margin: 0; padding: 0; }
@@ -306,15 +278,12 @@ const sections = [
   .mmeta { flex-basis: 100%; font-size: .9rem; color: var(--muted); }
 
   /* Contact */
-  .lead { font-size: 1.3rem; line-height: 1.6; color: var(--text); max-width: 40rem; margin: 0 0 1.75rem; }
+  #contact .lead { max-width: 40rem; margin: 0 0 1.75rem; }
   .button {
     display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.3rem; border-radius: 8px;
     background: var(--accent); color: var(--bg); font-weight: 600; transition: background .2s, transform .2s;
   }
-  @media (max-width: 639.98px) { .lead, #about p.intro { font-size: 1.12rem; } }
   .also { margin: 1.5rem 0 0; font-size: .95rem; color: var(--muted); }
   .button:hover { background: color-mix(in srgb, var(--accent) 85%, #000); transform: translateY(-1px); }
 
-  @media (min-width: 1440px) { main { font-size: 1.0625rem; } }
-  footer { font-size: .85rem; color: var(--faint); padding-bottom: 2rem; }
 </style>

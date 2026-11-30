@@ -4,16 +4,18 @@ import { profile } from '../data/profile';
 import { Image } from 'astro:assets';
 import photo from '../assets/krunal.jpg';
 
-interface Props { sections: { id: string; label: string }[] }
-const { sections } = Astro.props;
+interface Props { sections: { id: string; label: string }[]; back?: { href: string; label: string }; home?: boolean }
+const { sections, back, home = false } = Astro.props;
+const NameTag = home ? 'h1' : 'p';
 ---
 <header class="sidebar">
   <div class="intro">
     <Image class="photo" src={photo} alt={`Portrait of ${profile.name}`} widths={[200, 400, 600]} sizes="200px" loading="eager" />
-    <h1 class="name"><a href="/">{profile.name}</a></h1>
+    <NameTag class="name"><a href="/">{profile.name}</a></NameTag>
   </div>
 
   <nav class="toc" aria-label="Sections">
+    {back && <a class="back" href={back.href}>← {back.label}</a>}
     <ol>
       {sections.map((s) => (
         <li>
@@ -46,6 +48,7 @@ const { sections } = Astro.props;
 </header>
 
 <nav class="chips" aria-label="Sections">
+  {back && <a href={back.href} class="chip-back">← {back.label}</a>}
   {sections.map((s) => <a href={`#${s.id}`} data-spy={s.id}>{s.label}</a>)}
 </nav>
 
@@ -86,9 +89,12 @@ const { sections } = Astro.props;
   }
   .photo { display: block; width: 200px; height: 200px; object-fit: cover; border-radius: 50%; margin-bottom: 1.5rem; border: 6px solid var(--side-line); }
   @media (max-width: 1023.98px) { .photo { width: 132px; height: 132px; border-width: 4px; } }
-  .name { font-family: var(--serif); font-size: 2.35rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; color: var(--side-text); }
+  .name a { color: inherit; border-bottom: 0; }
+  .name { margin: 0; font-family: var(--serif); font-size: 2.35rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; color: var(--side-text); }
 
   .toc ol { list-style: none; margin: 0; padding: 0; }
+  .back { display: inline-block; margin-bottom: 1.25rem; font-size: .85rem; font-weight: 600; color: var(--side-accent); }
+  .back:hover { color: var(--side-text); }
   .toc a {
     display: flex; align-items: center; gap: .9rem; padding: .55rem 0;
     font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--side-faint);
@@ -144,6 +150,7 @@ const { sections } = Astro.props;
     .chips::-webkit-scrollbar { display: none; }
     .chips a { flex: none; font-size: .82rem; font-weight: 500; padding: .3rem .75rem; border-radius: 999px; color: var(--muted); }
     .chips a.active { background: var(--accent-soft); color: var(--accent); }
+    .chips a.chip-back { color: var(--accent2); font-weight: 600; }
   }
   @media (min-width: 640px) and (max-width: 1023.98px) { .chips { margin: 0 -2.5rem; padding: .65rem 2.5rem; } }
 </style>
