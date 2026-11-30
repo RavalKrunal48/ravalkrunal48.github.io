@@ -176,8 +176,14 @@ const sections = [
 
       <section id="contact">
         <h2 class="sec">Contact</h2>
-        <p class="lead" set:html={hy('I’m interested in roles where geometry, simulation and machine learning meet real engineering products. The quickest way to reach me is email.')} />
-        <a class="button" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> {profile.email}</a>
+        <p class="lead" set:html={hy('Working on something where geometry, simulation and machine learning meet? Want to collaborate, or have an interesting challenge you’d like a second pair of eyes on? I’d be glad to hear about it, so feel free to get in touch.')} />
+        <a class="button" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> Say hello: {profile.email}</a>
+        <p class="also">
+          You can also find me on{' '}
+          {profile.socials.filter((s) => s.icon !== 'mail').map((s, i, all) => (
+            <>{i > 0 && (i === all.length - 1 ? ' and ' : ', ')}<a class="link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></>
+          ))}.
+        </p>
       </section>
 
       <footer>
@@ -304,6 +310,8 @@ const sections = [
     display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.3rem; border-radius: 8px;
     background: var(--accent); color: var(--bg); font-weight: 600; transition: background .2s, transform .2s;
   }
+  @media (max-width: 639.98px) { .lead, #about p.intro { font-size: 1.12rem; } }
+  .also { margin: 1.5rem 0 0; font-size: .95rem; color: var(--muted); }
   .button:hover { background: color-mix(in srgb, var(--accent) 85%, #000); transform: translateY(-1px); }
 
   @media (min-width: 1440px) { main { font-size: 1.0625rem; } }
