@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Sidebar from '../components/Sidebar.astro';
 import Icon from '../components/Icon.astro';
-import { about, experience, education, projects, meetings, awards, profile } from '../data/profile';
+import People from '../components/People.astro';
+import { about, experience, education, skills, projects, meetings, awards, profile } from '../data/profile';
 import { parseBib } from '../lib/bibtex';
 import { hy } from '../lib/hyphenate';
 import bib from '../data/papers.bib?raw';
@@ -41,22 +42,35 @@ const sections = [
         <ol class="items">
           {experience.map((j) => (
             <li class="item">
-              <p class="when">{j.period}</p>
+              <p class="when">{j.period.split('\n').map((l) => <span class="line">{l}</span>)}</p>
               <div>
                 <h3>{j.title} <span class="at">· {j.org}</span></h3>
                 {j.place && <p class="place">{j.place}</p>}
-                <ul class="points">{j.points.map((pt) => <li set:html={hy(pt)} />)}</ul>
+                {j.supervisors && <p class="people">{j.supervisors.length > 1 ? 'Supervisors' : 'Supervisor'}: <People list={j.supervisors} /></p>}
+                <ul class="points">{j.points.map((pt) => <li set:html={hy(esc(pt))} />)}</ul>
                 {j.tags && <ul class="tag-list">{j.tags.map((t) => <li class="tag">{t}</li>)}</ul>}
               </div>
             </li>
           ))}
         </ol>
         <h3 class="sub">Education</h3>
-        <ul class="compact">
+        <ol class="items edu">
           {education.map((e) => (
-            <li><span class="when">{e.period}</span><span><strong>{e.title}</strong> · {e.org}</span></li>
+            <li class="item">
+              <p class="when">{e.period}</p>
+              <div>
+                <h3>{e.title}</h3>
+                <p class="place">{e.org}{e.grade && <> · <span class="grade">{e.grade}</span></>}</p>
+                <p class="thesis"><span class="k">Thesis</span> {e.thesis}</p>
+                {e.advisors.length > 0 && <p class="people">{e.advisors.length > 1 ? 'Advisors' : 'Advisor'}: <People list={e.advisors} /></p>}
+              </div>
+            </li>
           ))}
-        </ul>
+        </ol>
+        <h3 class="sub">Skills</h3>
+        <dl class="skills">
+          {skills.map((s) => (<><dt>{s.group}</dt><dd>{s.items}</dd></>))}
+        </dl>
       </section>
 
       <section id="projects">
@@ -181,7 +195,7 @@ const sections = [
 
   .items, .pubs, .compact, .plain, .drafts, .points { list-style: none; margin: 0; padding: 0; }
   .item {
-    display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1.25rem; margin: 0 -1.25rem 1rem;
+    display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: 1.25rem; margin: 0 -1.25rem 1rem;
     border-radius: 10px; border: 1px solid transparent; transition: background .2s, border-color .2s;
   }
   @media (max-width: 639.98px) { .item { grid-template-columns: 1fr; gap: .35rem; } }
@@ -189,6 +203,17 @@ const sections = [
   .at { font-weight: 500; color: var(--muted); }
   .when { margin: 0; padding-top: .18rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent2); font-variant-numeric: tabular-nums; }
   .place { margin: .1rem 0 0; font-size: .88rem; color: var(--faint); }
+  .when .line { display: block; }
+  .item .when, .year .when, .compact .when, .pub .when { white-space: nowrap; }
+  .people { margin: .2rem 0 0; font-size: .88rem; color: var(--muted); }
+  .grade { color: var(--muted); font-weight: 500; }
+  .thesis { margin: .45rem 0 0; font-size: .93rem; }
+  .k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .35rem; }
+  .edu .item { margin-bottom: .25rem; }
+  .skills { display: grid; grid-template-columns: 10rem 1fr; gap: .7rem 1.25rem; margin: 0; }
+  .skills dt { font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent2); padding-top: .2rem; }
+  .skills dd { margin: 0; font-size: .95rem; max-width: 50rem; }
+  @media (max-width: 639.98px) { .skills { grid-template-columns: 1fr; gap: .15rem; } .skills dd { margin-bottom: .6rem; } }
   .points { max-width: 46rem; }
   .points li { position: relative; padding-left: 1rem; margin-top: .45rem; font-size: .95rem; }
   .points li::before { content: ''; position: absolute; left: 0; top: .72em; width: .35rem; height: 1px; background: var(--faint); }
@@ -212,13 +237,13 @@ const sections = [
   .card.linked:hover .go { transform: translate(3px, -3px); }
 
   .sub { font-size: .95rem; font-weight: 600; margin: 2.5rem 0 1rem; }
-  .compact li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: .45rem 0; font-size: .95rem; }
+  .compact li { display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: .45rem 0; font-size: .95rem; }
   @media (max-width: 639.98px) { .compact li { grid-template-columns: 1fr; gap: 0; } }
   .compact .when { padding-top: .2rem; }
   .faint { color: var(--faint); }
   .sub.first { margin-top: 0; }
   .years { list-style: none; margin: 0; padding: 0; }
-  .year { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .year { display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: 1rem 0; border-top: 1px solid var(--line); }
   .year:first-child { border-top: 0; padding-top: .25rem; }
   @media (max-width: 639.98px) { .year { grid-template-columns: 1fr; gap: .4rem; } }
   .meets { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
@@ -229,7 +254,7 @@ const sections = [
   .mmeta { flex-basis: 100%; font-size: .85rem; color: var(--faint); }
 
   .pub > div { max-width: 50rem; }
-  .pub { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  .pub { display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
   .pub:first-child { border-top: 0; padding-top: 0; }
   @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .25rem; } }
   .pub .title { border: 0; }

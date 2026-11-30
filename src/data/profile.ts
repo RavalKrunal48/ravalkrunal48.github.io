@@ -24,67 +24,151 @@ export const about = [
   'I care about the step from mathematics to software that people rely on: clear benchmarks, reproducible experiments, and code that is tested against the cases that matter.',
 ];
 
+export interface Person { name: string; href?: string }
+
 export interface Job {
   period: string;
   title: string;
   org: string;
   place?: string;
+  supervisors?: Person[];
   points: string[];
   tags?: string[];
 }
 
+const manni = { name: 'Carla Manni', href: 'http://www.mat.uniroma2.it/~manni/home_ing.html' };
+const speleers = { name: 'Hendrik Speleers', href: 'https://www.mat.uniroma2.it/~speleers/' };
+const dokken = { name: 'Tor Dokken', href: 'https://www.sintef.no/en/all-employees/employee/tor.dokken/' };
+const muntingh = { name: 'Georg Muntingh', href: 'https://www.sintef.no/en/all-employees/employee/georg.muntingh/' };
+const meschke = { name: 'Günther Meschke', href: 'https://www.sd.ruhr-uni-bochum.de/mitarbeiter/Meschke.html' };
+
+// Sources: 2026 CVs (KRaval_CV and Raval_CV_A_Classic) and the old site's CV page (supervisor links).
 export const experience: Job[] = [
   {
-    period: '2026 — Now',
+    period: 'Jan 2026 — Now',
     title: 'Algorithm Engineer',
     org: 'Hanomi AI',
-    place: 'Bangalore',
+    place: 'Bangalore, India',
     points: [
-      'Built the company’s drawing-capability benchmark (about 320 reviewed parts), scoring completeness and drafter effort with cause-level loss attribution; run before every deployment.',
-      'Developed closed-form pose matching for similar B-rep parts (principal axes of inertia, symmetry-candidate scoring), with global registration as fallback.',
-      'Built a hybrid B-rep rules + vision-language-model pipeline that keeps non-functional features off drawings, verified by full-corpus A/B tests.',
+      'Start-up automating 2D production drawings from 3D CAD models for manufacturing.',
+      'Built the company’s drawing-capability benchmark from scratch (about 320 reviewed parts), scoring both drawing completeness and drafter effort with cause-level loss attribution; adopted by the CEO and CTO as the standard run before every deployment.',
+      'Developed a closed-form pose-matching method for similar B-rep parts (exact principal axes of inertia, symmetry-candidate scoring, ambiguity flags), consistent in both directions on 13 customer part pairs, with global registration (FGR) kept as fallback.',
+      'Led a stage-by-stage gap study of transferring dimensions and GD&T from client reference drawings to similar parts (26 runs, about 50 root-caused issues), showing most losses began in drawing parsing and setting the team’s fix order.',
+      'Built a hybrid B-rep rules and vision-language-model pipeline that keeps embossments and other non-functional features off drawings; verified by full-corpus A/B testing, with detection about 30% faster.',
+      'Instrumented SolidWorks to log drafter actions and validated the drawing exporter on 4,500+ annotations from 50 customer drawings, producing a severity-ranked fix list for the export pipeline.',
+      'Defined target-customer strategy from measured capability (about 870 part types across 11 industry verticals); led the mechanical team through a 240-drawing dimension-level review in 18 hours, and manage the engineer who runs the review process.',
     ],
-    tags: ['B-rep', 'Python', 'OpenCASCADE', 'VLMs', 'Benchmarking'],
+    tags: ['B-rep', 'Python', 'OpenCASCADE', 'SolidWorks API', 'VLMs', 'Benchmarking'],
   },
   {
-    period: '2024 — 2025',
+    period: 'Dec 2024 — Nov 2025',
     title: 'Postdoctoral Researcher',
     org: 'University of Florence',
-    place: 'Italy',
+    place: 'Department of Mathematics and Computer Science, Florence, Italy',
+    supervisors: [{ name: 'Carlotta Giannelli', href: 'https://people.dimai.unifi.it/giannelli/' }],
     points: [
-      'Led an anisotropic adaptive refinement module in the open-source C++ library G+Smo for surface reconstruction from 3D point clouds.',
-      'Developed a neural-network approach to quasi-conformal parameterization of point clouds.',
+      'Led the implementation of the anisotropic mesh refinement module in the open-source C++ library G+Smo, making it capable of adaptive surface reconstruction.',
+      'Guided the development of a fault-detection algorithm driven by deep-learning models that steers anisotropic LR B-spline refinement for faster construction of complex geometries; published in Computer-Aided Design (2026).',
+      'Developing a neural-network-based surface reconstruction method using quasi-conformal parametrization of 3D point-cloud data.',
     ],
-    tags: ['C++', 'G+Smo', 'LR B-splines', 'PyTorch'],
+    tags: ['C++', 'G+Smo', 'LR B-splines', 'PyTorch', 'Point clouds'],
   },
   {
-    period: '2020 — 2024',
+    period: 'Nov 2020 — Nov 2024',
     title: 'Doctoral Researcher, Marie Skłodowska-Curie Fellow',
     org: 'University of Rome “Tor Vergata”',
-    place: 'Italy',
+    place: 'Department of Mathematics, Rome, Italy',
+    supervisors: [manni, speleers],
     points: [
-      'Designed Tchebycheffian B-spline solution spaces that improved accuracy and efficiency of heat-transfer and fluid-flow simulations.',
-      'Developed adaptive refinement on locally refined meshes; built a MATLAB isogeometric analysis toolbox with parallel assembly.',
-      'Research stays at SINTEF Digital, Oslo (2022, 2023) and University of Strathclyde, Glasgow (2022).',
+      'Designed a Tchebycheffian spline-based enriched solution space (an alternative to conventional polynomial splines) to enhance accuracy and efficiency in heat-transfer and fluid-flow simulations.',
+      'Developed adaptive refinement strategies on locally refined (LR) meshes using such enriched spaces, further reducing the computational cost of solving PDEs.',
+      'Developed optimal refinement techniques to ensure well-graded and analysis-suitable LR meshes.',
+      'Created a MATLAB toolbox for isogeometric analysis (IGA) with adaptive refinement, enriched space design, and parallel computing for simulations.',
+      'Delivered research presentations at several international conferences and organized specialized mini-symposia.',
     ],
-    tags: ['Isogeometric analysis', 'MATLAB', 'PDEs'],
+    tags: ['Isogeometric analysis', 'MATLAB', 'PDEs', 'Splines'],
   },
   {
-    period: '2018 — 2020',
+    period: 'May — Jun 2023\nMar — May 2022',
+    title: 'Visiting Researcher',
+    org: 'SINTEF Digital',
+    place: 'Mathematics and Cybernetics, Oslo, Norway',
+    supervisors: [dokken, muntingh],
+    points: [
+      'Developed a local refinement strategy for non-uniform degree B-splines on LR meshes, improving flexibility in adaptive IGA.',
+      'Designed efficient data structures for non-uniform degree B-splines, demonstrating their superiority over uniform-degree splines in engineering simulations.',
+    ],
+  },
+  {
+    period: 'Sep — Nov 2022',
+    title: 'Visiting Researcher',
+    org: 'University of Strathclyde',
+    place: 'Department of Naval Architecture, Ocean and Marine Engineering, Glasgow, Scotland',
+    supervisors: [{ name: 'Panagiotis Kaklis', href: 'https://www.strath.ac.uk/staff/kaklispanagiotisprof/' }],
+    points: ['Modelled aerofoil geometries using non-uniform degree B-splines, enhancing accuracy in design applications.'],
+  },
+  {
+    period: 'Dec 2018 — Sep 2020',
     title: 'Research Assistant',
     org: 'Ruhr University Bochum',
-    place: 'Germany',
+    place: 'Institute for Structural Mechanics, Bochum, Germany',
+    supervisors: [meschke],
     points: [
-      'Built a multi-patch isogeometric simulation of mechanized tunnelling in Kratos Multiphysics, validated against FEM; wrote a C++ T-mesh reader for Rhino models.',
+      'Developed a multi-patch isogeometric simulation model for mechanized tunnelling in the Python-based Kratos Multiphysics framework, validating IGA against FEM-based tunnelling simulations.',
+      'Benchmarked adaptive IGA for linear elasticity problems using hierarchical B-splines.',
+      'Created a T-mesh reader in C++ to export Rhino-generated models for analysis in Kratos.',
     ],
-    tags: ['Kratos', 'Python', 'C++', 'FEM'],
+    tags: ['Kratos', 'Python', 'C++', 'FEM', 'Rhino'],
+  },
+  {
+    period: 'Jan — Oct 2016',
+    title: 'Industrial Internships, Design and Manufacturing',
+    org: 'Ferromatik Milacron and others',
+    place: 'Gujarat, India',
+    points: [
+      'Designed and manufactured a bag-house dust collector, working end to end from market research and CAD modelling (AutoCAD, Creo) to final delivery, with a cost saving of at least 3% and a design adopted by the client.',
+      'Modelled machine components and assemblies for manufacturing systems (injection moulding, extrusion and machining).',
+    ],
+    tags: ['AutoCAD', 'Creo', 'Mechanical design'],
   },
 ];
 
 export const education = [
-  { period: '2020 — 2024', title: 'PhD in Mathematics', org: 'University of Rome “Tor Vergata”' },
-  { period: '2017 — 2019', title: 'MSc in Computational Engineering', org: 'Ruhr University Bochum' },
-  { period: '2013 — 2017', title: 'BE in Mechanical Engineering', org: 'Gujarat Technological University' },
+  {
+    period: 'Nov 2020 — Jun 2024',
+    title: 'Ph.D. in Mathematics (Marie Skłodowska-Curie Fellowship)',
+    org: 'University of Rome “Tor Vergata”, Italy',
+    thesis: 'Non-uniform degree and Tchebycheffian spline technologies for adaptive isogeometric analysis',
+    advisors: [manni, speleers],
+  },
+  {
+    period: '2017 — 2019',
+    title: 'M.Sc. in Computational Engineering',
+    org: 'Ruhr University Bochum, Germany',
+    grade: 'Grade 1.2 (German scale)',
+    thesis: 'An isogeometric approach for tunnel engineering simulation',
+    advisors: [
+      { name: 'Hoang-Giang Bui', href: 'https://www.hereon.de/institutes/material_systems_modeling/continuum_simulation/team/110078/index.php.en' },
+      meschke,
+    ],
+  },
+  {
+    period: '2013 — 2017',
+    title: 'B.E. in Mechanical Engineering',
+    org: 'Gujarat Technological University, India',
+    grade: 'CGPA 9.1/10',
+    thesis: 'Analysis of a tunnel kiln to improve thermal efficiency',
+    advisors: [] as Person[],
+  },
+];
+
+export const skills = [
+  { group: 'Programming', items: 'C++, Python, MATLAB' },
+  { group: 'Parallel & HPC', items: 'OpenMP, MPI, SLURM' },
+  { group: 'Geometry & CAD', items: 'B-rep modelling, B-splines and NURBS, LR and hierarchical splines, surface reconstruction, point-cloud registration (ICP, RANSAC, FGR), OpenCASCADE / pythonOCC, SolidWorks API, Rhino, Creo, AutoCAD' },
+  { group: 'Simulation / CAE', items: 'Isogeometric analysis, finite element method, PDEs (heat transfer, fluid flow, linear elasticity), adaptive mesh refinement, Kratos Multiphysics, G+Smo, Abaqus' },
+  { group: 'Machine learning', items: 'PyTorch, NumPy, SciPy, geometric deep learning, vision-language models in production pipelines, evaluation design and A/B testing' },
+  { group: 'Tools', items: 'Git, VS Code, Linux, automated testing' },
 ];
 
 export interface Project {
@@ -162,10 +246,10 @@ export const meetings: Meeting[] = [
 ];
 
 export const awards = [
-  { year: '2024 — 2025', title: 'Research grant, Future Artificial Intelligence Research (FAIR) foundation, Italy', href: 'https://fondazione-fair.it/en/' },
-  { year: '2024', title: 'CIME grant, summer school on High-Dimensional Approximation' },
-  { year: '2023 — 2024', title: 'Research grant, Italian Research Center on HPC, Big Data and Quantum Computing', href: 'https://www.supercomputing-icsc.it/en/spoke-6-multiscale-modelling-engineering-applications-2/' },
-  { year: '2023', title: 'SIAM travel award, Conference on Computational Geometric Design' },
-  { year: '2020 — 2023', title: 'Marie Skłodowska-Curie PhD Fellowship, GRAPES Innovative Training Network, European Commission', href: 'http://grapes-network.eu/' },
-  { year: '2020', title: 'Research grant, Institute for Structural Mechanics, Ruhr University Bochum' },
+  { year: 'Dec 2024 — 2025', title: 'Research grant, Future Artificial Intelligence Research (FAIR) foundation, Italy', href: 'https://fondazione-fair.it/en/' },
+  { year: 'Sep 2024', title: 'CIME grant, summer school on High-Dimensional Approximation: From Theoretical Foundations to Machine Learning and PDEs', href: 'https://www.mat.uniroma2.it/~speleers/cime2024/' },
+  { year: 'Nov 2023 — Nov 2024', title: 'Research grant, Italian Research Center on HPC, Big Data and Quantum Computing', href: 'https://www.supercomputing-icsc.it/en/spoke-6-multiscale-modelling-engineering-applications-2/' },
+  { year: 'Jul 2023', title: 'SIAM travel award, Conference on Computational Geometric Design' },
+  { year: 'Nov 2020 — Oct 2023', title: 'LearninG, pRocessing, And oPtimising shapES (GRAPES) PhD Fellowship: Marie Skłodowska-Curie Innovative Training Network, funded by the European Commission', href: 'http://grapes-network.eu/' },
+  { year: 'Jul — Sep 2020', title: 'Research grant, Institute for Structural Mechanics, Ruhr University Bochum' },
 ];
