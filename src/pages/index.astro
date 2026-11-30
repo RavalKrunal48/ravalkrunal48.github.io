@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Sidebar from '../components/Sidebar.astro';
 import Icon from '../components/Icon.astro';
-import { about, experience, education, projects, talks, awards, profile } from '../data/profile';
+import { about, experience, education, projects, meetings, awards, profile } from '../data/profile';
 import { parseBib } from '../lib/bibtex';
 import { hy } from '../lib/hyphenate';
 import bib from '../data/papers.bib?raw';
@@ -22,7 +22,7 @@ const sections = [
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
   { id: 'publications', label: 'Publications' },
-  { id: 'talks', label: 'Talks & awards' },
+  { id: 'talks', label: 'Conferences' },
   { id: 'contact', label: 'Contact' },
 ];
 ---
@@ -123,14 +123,30 @@ const sections = [
       </section>
 
       <section id="talks">
-        <h2 class="sec">Talks &amp; awards</h2>
+        <h2 class="sec">Conferences &amp; awards</h2>
+        <h3 class="sub first">Conferences, workshops &amp; schools</h3>
+        <ol class="years">
+          {[...new Set(meetings.map((m) => m.year))].map((y) => (
+            <li class="year">
+              <p class="when">{y}</p>
+              <ul class="meets">
+                {meetings.filter((m) => m.year === y).map((m) => (
+                  <li>
+                    <a class="mtitle" href={m.href} target="_blank" rel="noopener noreferrer">{m.event}</a>
+                    {m.role && <span class="role">{m.role}</span>}
+                    <span class="mmeta">{m.dates} · {m.place}{m.extra && <> · <a class="link" href={m.extra.href} target="_blank" rel="noopener noreferrer">{m.extra.label}</a></>}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        <h3 class="sub">Fellowships, grants &amp; awards</h3>
         <ul class="compact">
-          {talks.map((t) => (
-            <li><span class="when">{t.date}</span><span>{t.event} <span class="faint">· {t.place}</span></span></li>
+          {awards.map((a) => (
+            <li><span class="when">{a.year}</span><span>{a.href ? <a class="link" href={a.href} target="_blank" rel="noopener noreferrer">{a.title}</a> : a.title}</span></li>
           ))}
         </ul>
-        <h3 class="sub">Fellowships &amp; grants</h3>
-        <ul class="plain">{awards.map((a) => <li>{a}</li>)}</ul>
       </section>
 
       <section id="contact">
@@ -200,7 +216,17 @@ const sections = [
   @media (max-width: 639.98px) { .compact li { grid-template-columns: 1fr; gap: 0; } }
   .compact .when { padding-top: .2rem; }
   .faint { color: var(--faint); }
-  .plain li { padding: .35rem 0; font-size: .95rem; }
+  .sub.first { margin-top: 0; }
+  .years { list-style: none; margin: 0; padding: 0; }
+  .year { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .year:first-child { border-top: 0; padding-top: .25rem; }
+  @media (max-width: 639.98px) { .year { grid-template-columns: 1fr; gap: .4rem; } }
+  .meets { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .meets li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; row-gap: .15rem; }
+  .mtitle { color: var(--text); font-weight: 500; font-size: .95rem; line-height: 1.45; }
+  .mtitle:hover { color: var(--accent); }
+  .role { font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: var(--accent2); border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent); border-radius: 999px; padding: 0 .5rem; line-height: 1.6; white-space: nowrap; }
+  .mmeta { flex-basis: 100%; font-size: .85rem; color: var(--faint); }
 
   .pub > div { max-width: 50rem; }
   .pub { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
