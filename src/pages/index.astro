@@ -59,23 +59,20 @@ const sections = [
 
       <section id="projects">
         <h2 class="sec">Projects</h2>
-        <ol class="items">
+        <ol class="grid">
           {projects.map((p) => {
             const href = p.slug ? `/projects/${p.slug}/` : p.link?.href;
             const Tag = href ? 'a' : 'div';
             return (
               <li>
-                <Tag class:list={['item', 'card', { linked: !!href }]} href={href} target={href && !p.slug ? '_blank' : undefined} rel={href && !p.slug ? 'noopener noreferrer' : undefined}>
-                  <p class="when">{p.year}</p>
-                  <div>
-                    <h3>
-                      {p.title}
-                      {href && <span class="go"><Icon name="arrow" size={15} /></span>}
-                    </h3>
-                    <p>{p.summary}</p>
-                    {p.slug && <p class="more">Read the case study, with an interactive 3D demo</p>}
-                    <ul class="tag-list">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
-                  </div>
+                <Tag class:list={['card', { linked: !!href, featured: !!p.slug }]} href={href} target={href && !p.slug ? '_blank' : undefined} rel={href && !p.slug ? 'noopener noreferrer' : undefined}>
+                  <p class="when">{p.year}{p.slug && <span class="badge">Case study · 3D demo</span>}</p>
+                  <h3>
+                    {p.title.split(' ').slice(0, -1).join(' ')}{' '}
+                    <span class="nowrap">{p.title.split(' ').at(-1)}{href && <span class="go"><Icon name="arrow" size={15} /></span>}</span>
+                  </h3>
+                  <p class="sum">{p.summary}</p>
+                  <ul class="tag-list">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
                 </Tag>
               </li>
             );
@@ -149,10 +146,10 @@ const sections = [
 
 <style>
   .page {
-    max-width: 1140px; margin: 0 auto; padding: 0 16px;
+    max-width: 1520px; margin: 0 auto; padding: 0 16px;
   }
   @media (min-width: 1024px) {
-    .page { display: grid; grid-template-columns: 17.5rem minmax(0, 44rem); justify-content: center; gap: clamp(3rem, 6vw, 6.5rem); padding: 0 2.5rem; }
+    .page { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: clamp(3rem, 5vw, 6rem); padding: 0 clamp(2.5rem, 4vw, 5rem); }
     main { padding: 6rem 0 4rem; }
   }
   @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
@@ -164,11 +161,11 @@ const sections = [
     margin-bottom: 1.6rem;
   }
   @media (min-width: 1024px) { .sec { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
-  #about p { margin: 0 0 1.1rem; font-size: 1.04rem; }
+  #about p { margin: 0 0 1.1rem; font-size: 1.04rem; max-width: 50rem; }
 
   .items, .pubs, .compact, .plain, .drafts, .points { list-style: none; margin: 0; padding: 0; }
   .item {
-    display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; padding: 1.25rem; margin: 0 -1.25rem 1rem;
+    display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1.25rem; margin: 0 -1.25rem 1rem;
     border-radius: 10px; border: 1px solid transparent; transition: background .2s, border-color .2s;
   }
   @media (max-width: 639.98px) { .item { grid-template-columns: 1fr; gap: .35rem; } }
@@ -176,23 +173,37 @@ const sections = [
   .at { font-weight: 500; color: var(--muted); }
   .when { margin: 0; padding-top: .18rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
   .place { margin: .1rem 0 0; font-size: .88rem; color: var(--faint); }
+  .points { max-width: 46rem; }
   .points li { position: relative; padding-left: 1rem; margin-top: .45rem; font-size: .95rem; }
   .points li::before { content: ''; position: absolute; left: 0; top: .72em; width: .35rem; height: 1px; background: var(--faint); }
-  .card div > p { margin: .45rem 0 0; font-size: .95rem; }
-  .card.linked:hover { background: var(--hover); border-color: var(--line); }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+  @media (min-width: 1280px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .grid > li { display: flex; }
+  .card {
+    display: flex; flex-direction: column; width: 100%; padding: 1.5rem 1.6rem 1.4rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .card h3 { font-size: 1.06rem; font-weight: 600; line-height: 1.4; margin-top: .55rem; }
+  .card .when { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 0; }
+  .badge { font-size: .7rem; letter-spacing: .04em; text-transform: none; font-weight: 600; color: var(--accent); }
+  .sum { margin: .55rem 0 0; font-size: .95rem; }
+  .card .tag-list { margin-top: auto; padding-top: 1rem; }
+  .card.linked:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); transform: translateY(-2px); box-shadow: 0 10px 30px -18px rgba(0,0,0,.35); }
   .card.linked:hover h3 { color: var(--accent); }
+  .nowrap { white-space: nowrap; }
   .go { display: inline-flex; margin-left: .3rem; vertical-align: -1px; transition: transform .2s; }
   .card.linked:hover .go { transform: translate(3px, -3px); }
-  .more { color: var(--accent); font-size: .86rem !important; font-weight: 500; }
 
   .sub { font-size: .95rem; font-weight: 600; margin: 2.5rem 0 1rem; }
-  .compact li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; padding: .45rem 0; font-size: .95rem; }
+  .compact li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: .45rem 0; font-size: .95rem; }
   @media (max-width: 639.98px) { .compact li { grid-template-columns: 1fr; gap: 0; } }
   .compact .when { padding-top: .2rem; }
   .faint { color: var(--faint); }
   .plain li { padding: .35rem 0; font-size: .95rem; }
 
-  .pub { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  .pub > div { max-width: 50rem; }
+  .pub { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
   .pub:first-child { border-top: 0; padding-top: 0; }
   @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .25rem; } }
   .pub .title { border: 0; }
@@ -210,6 +221,7 @@ const sections = [
   .dtitle { color: var(--text); font-weight: 500; font-size: .95rem; }
   .drafts .authors { margin: .1rem 0 0; }
 
+  @media (min-width: 1440px) { main { font-size: 1.0625rem; } }
   .lead { font-size: 1.04rem; max-width: 34rem; margin: 0 0 1.5rem; }
   .button {
     display: inline-flex; align-items: center; gap: .6rem; padding: .75rem 1.2rem; border-radius: 8px;
