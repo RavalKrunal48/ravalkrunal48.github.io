@@ -83,9 +83,9 @@ const { sections } = Astro.props;
     display: flex; flex-direction: column; gap: 2.5rem;
     padding: 4rem 0 2rem;
   }
-  .name { font-family: var(--serif); font-size: clamp(2.4rem, 4vw, 3.1rem); font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; }
-  .role { margin: .9rem 0 0; color: var(--text); font-size: 1.08rem; font-weight: 500; }
-  .pitch { margin: .9rem 0 0; max-width: 22rem; }
+  .name { font-family: var(--serif); font-size: clamp(2.2rem, 2.6vw, 2.6rem); font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; }
+  .role { margin: .9rem 0 0; color: var(--text); font-size: 1rem; font-weight: 500; line-height: 1.5; }
+  .pitch { margin: .9rem 0 0; max-width: 22rem; font-size: .95rem; }
 
   .toc ol { list-style: none; margin: 0; padding: 0; }
   .toc a {
@@ -94,9 +94,9 @@ const { sections } = Astro.props;
     transition: color .2s;
   }
   .toc .num { font-variant-numeric: tabular-nums; font-weight: 500; width: 1.4rem; }
-  .toc .bar { height: 1px; width: 2rem; background: currentColor; transition: width .25s ease; }
+  .toc .bar { height: 1px; width: 1.5rem; background: currentColor; transition: width .25s ease; }
   .toc a:hover, .toc a.active { color: var(--text); }
-  .toc a:hover .bar, .toc a.active .bar { width: 4rem; }
+  .toc a:hover .bar, .toc a.active .bar { width: 3rem; }
   .toc a.active .num { color: var(--accent); }
 
   .socials { display: flex; align-items: center; gap: 1.15rem; list-style: none; margin: 0; padding: 0; }
