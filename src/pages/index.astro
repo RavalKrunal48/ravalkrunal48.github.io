@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Icon from '../components/Icon.astro';
+import { about, experience, education, projects, talks, awards, profile } from '../data/profile';
+import { parseBib } from '../lib/bibtex';
+import bib from '../data/papers.bib?raw';
+
+const papers = parseBib(bib);
+const articles = papers.filter((p) => p.type === 'article').sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+const thesis = papers.filter((p) => p.type === 'phdthesis');
+const drafts = papers.filter((p) => p.type === 'unpublished');
+
+const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const me = profile.name;
+const paperLink = (p: (typeof papers)[number]) => (p.doi ? `https://doi.org/${p.doi}` : p.html);
+
+const sections = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'publications', label: 'Publications' },
+  { id: 'talks', label: 'Talks & awards' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+<Base>
+  <div class="page">
+    <Sidebar sections={sections} />
+
+    <main id="content">
+      <section id="about" aria-label="About">
+        <h2 class="sec">About</h2>
+        {about.map((p) => <p set:html={md(p)} />)}
+      </section>
+
+      <section id="experience">
+        <h2 class="sec">Experience</h2>
+        <ol class="items">
+          {experience.map((j) => (
+            <li class="item">
+              <p class="when">{j.period}</p>
+              <div>
+                <h3>{j.title} <span class="at">· {j.org}</span></h3>
+                {j.place && <p class="place">{j.place}</p>}
+                <ul class="points">{j.points.map((pt) => <li>{pt}</li>)}</ul>
+                {j.tags && <ul class="tag-list">{j.tags.map((t) => <li class="tag">{t}</li>)}</ul>}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <h3 class="sub">Education</h3>
+        <ul class="compact">
+          {education.map((e) => (
+            <li><span class="when">{e.period}</span><span><strong>{e.title}</strong> · {e.org}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="projects">
+        <h2 class="sec">Projects</h2>
+        <ol class="items">
+          {projects.map((p) => {
+            const href = p.slug ? `/projects/${p.slug}/` : p.link?.href;
+            const Tag = href ? 'a' : 'div';
+            return (
+              <li>
+                <Tag class:list={['item', 'card', { linked: !!href }]} href={href} target={href && !p.slug ? '_blank' : undefined} rel={href && !p.slug ? 'noopener noreferrer' : undefined}>
+                  <p class="when">{p.year}</p>
+                  <div>
+                    <h3>
+                      {p.title}
+                      {href && <span class="go"><Icon name="arrow" size={15} /></span>}
+                    </h3>
+                    <p>{p.summary}</p>
+                    {p.slug && <p class="more">Read the case study, with an interactive 3D demo</p>}
+                    <ul class="tag-list">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+                  </div>
+                </Tag>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section id="publications">
+        <h2 class="sec">Publications</h2>
+        <ol class="pubs">
+          {[...articles, ...thesis].map((p) => (
+            <li class="pub">
+              <p class="when">{p.year}</p>
+              <div>
+                <h3><a class="title" href={paperLink(p)} target="_blank" rel="noopener noreferrer">{p.title}</a></h3>
+                <p class="authors">
+                  {p.authors.map((a, i) => (
+                    <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
+                  ))}
+                </p>
+                <p class="venue"><em>{p.venue}</em>{p.volume && ` ${p.volume}`}{p.pages && `:${p.pages}`}</p>
+                <p class="plinks">
+                  {p.doi && <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noopener noreferrer">DOI</a>}
+                  {p.arxiv && <a href={`https://arxiv.org/abs/${p.arxiv}`} target="_blank" rel="noopener noreferrer">arXiv</a>}
+                  {p.pdf && <a href={`/pdf/${encodeURIComponent(p.pdf)}`} target="_blank" rel="noopener">PDF</a>}
+                </p>
+                {p.abstract && (
+                  <details>
+                    <summary>Abstract</summary>
+                    <p>{p.abstract}</p>
+                  </details>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <h3 class="sub">In preparation</h3>
+        <ul class="drafts">
+          {drafts.map((p) => (
+            <li>
+              <span class="dtitle">{p.title}</span>
+              <span class="authors">{p.authors.map((a, i) => (<>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>))}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="talks">
+        <h2 class="sec">Talks &amp; awards</h2>
+        <ul class="compact">
+          {talks.map((t) => (
+            <li><span class="when">{t.date}</span><span>{t.event} <span class="faint">· {t.place}</span></span></li>
+          ))}
+        </ul>
+        <h3 class="sub">Fellowships &amp; grants</h3>
+        <ul class="plain">{awards.map((a) => <li>{a}</li>)}</ul>
+      </section>
+
+      <section id="contact">
+        <h2 class="sec">Contact</h2>
+        <p class="lead">I’m interested in roles where geometry, simulation and machine learning meet real engineering products. The quickest way to reach me is email.</p>
+        <a class="button" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> {profile.email}</a>
+      </section>
+
+      <footer>
+        <p>Designed and built by {profile.name}. Set in Source Serif and Inter, built with Astro.</p>
+      </footer>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .page {
+    max-width: 1200px; margin: 0 auto; padding: 0 16px;
+  }
+  @media (min-width: 1024px) {
+    .page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; padding: 0 3rem; }
+    main { padding: 6rem 0 4rem; }
+  }
+  @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
+
+  section { margin-bottom: 7rem; }
+  @media (max-width: 1023.98px) { section { margin-bottom: 4.5rem; padding-top: 1.5rem; } }
+  .sec {
+    font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text);
+    margin-bottom: 1.6rem;
+  }
+  @media (min-width: 1024px) { .sec { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+  #about p { margin: 0 0 1.1rem; font-size: 1.04rem; }
+
+  .items, .pubs, .compact, .plain, .drafts, .points { list-style: none; margin: 0; padding: 0; }
+  .item {
+    display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; padding: 1.25rem; margin: 0 -1.25rem 1rem;
+    border-radius: 10px; border: 1px solid transparent; transition: background .2s, border-color .2s;
+  }
+  @media (max-width: 639.98px) { .item { grid-template-columns: 1fr; gap: .35rem; } }
+  .item h3, .pub h3 { font-size: 1.04rem; font-weight: 600; line-height: 1.4; }
+  .at { font-weight: 500; color: var(--muted); }
+  .when { margin: 0; padding-top: .18rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .place { margin: .1rem 0 0; font-size: .88rem; color: var(--faint); }
+  .points li { position: relative; padding-left: 1rem; margin-top: .45rem; font-size: .95rem; }
+  .points li::before { content: ''; position: absolute; left: 0; top: .72em; width: .35rem; height: 1px; background: var(--faint); }
+  .card div > p { margin: .45rem 0 0; font-size: .95rem; }
+  .card.linked:hover { background: var(--hover); border-color: var(--line); }
+  .card.linked:hover h3 { color: var(--accent); }
+  .go { display: inline-flex; margin-left: .3rem; vertical-align: -1px; transition: transform .2s; }
+  .card.linked:hover .go { transform: translate(3px, -3px); }
+  .more { color: var(--accent); font-size: .86rem !important; font-weight: 500; }
+
+  .sub { font-size: .95rem; font-weight: 600; margin: 2.5rem 0 1rem; }
+  .compact li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; padding: .45rem 0; font-size: .95rem; }
+  @media (max-width: 639.98px) { .compact li { grid-template-columns: 1fr; gap: 0; } }
+  .compact .when { padding-top: .2rem; }
+  .faint { color: var(--faint); }
+  .plain li { padding: .35rem 0; font-size: .95rem; }
+
+  .pub { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  .pub:first-child { border-top: 0; padding-top: 0; }
+  @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .25rem; } }
+  .pub .title { border: 0; }
+  .pub .title:hover { color: var(--accent); }
+  .authors { margin: .35rem 0 0; font-size: .9rem; }
+  .venue { margin: .15rem 0 0; font-size: .9rem; color: var(--faint); }
+  .plinks { display: flex; gap: .5rem; margin: .6rem 0 0; }
+  .plinks a { font-size: .74rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: .1rem .5rem; }
+  .plinks a:hover { border-color: var(--accent); }
+  details { margin-top: .6rem; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--faint); font-size: .82rem; font-weight: 500; width: fit-content; }
+  summary:hover { color: var(--text); }
+  details p { margin: .5rem 0 0; }
+  .drafts li { display: flex; flex-direction: column; padding: .5rem 0; }
+  .dtitle { color: var(--text); font-weight: 500; font-size: .95rem; }
+  .drafts .authors { margin: .1rem 0 0; }
+
+  .lead { font-size: 1.04rem; max-width: 34rem; margin: 0 0 1.5rem; }
+  .button {
+    display: inline-flex; align-items: center; gap: .6rem; padding: .75rem 1.2rem; border-radius: 8px;
+    border: 1px solid var(--accent); color: var(--accent); font-weight: 500; transition: background .2s;
+  }
+  .button:hover { background: var(--accent-soft); }
+
+  footer { font-size: .82rem; color: var(--faint); padding-bottom: 2rem; }
+</style>
