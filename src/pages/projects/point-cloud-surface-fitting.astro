@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import SurfaceDemo from '../../components/SurfaceDemo.astro';
+import Hy from '../../components/Hy.astro';
 ---
 <Base title="Adaptive spline surfaces from scattered point clouds · Krunal Raval">
   <article class="wrap" id="content">
@@ -10,7 +11,7 @@ import SurfaceDemo from '../../components/SurfaceDemo.astro';
     <header>
       <p class="kicker">Case study · 2025</p>
       <h1>Adaptive spline surfaces from scattered point clouds</h1>
-      <p class="dek">Placing surface detail only where the data asks for it: anisotropic refinement of LR B-splines, steered by features detected in the point cloud.</p>
+      <Hy><p class="dek">Placing surface detail only where the data asks for it: anisotropic refinement of LR B-splines, steered by features detected in the point cloud.</p></Hy>
       <dl class="meta">
         <div><dt>Role</dt><dd>Postdoctoral researcher; led the refinement implementation</dd></div>
         <div><dt>Where</dt><dd>University of Florence</dd></div>
@@ -19,18 +20,18 @@ import SurfaceDemo from '../../components/SurfaceDemo.astro';
       </dl>
     </header>
 
-    <section>
+    <Hy><section>
       <h2>The problem</h2>
       <p>Scanned or measured 3D data arrives as millions of unstructured points. Turning it into a smooth, CAD-ready surface means choosing where the surface gets its degrees of freedom. A uniform spline is either too coarse to follow sharp features such as faults and creases, or wastefully fine everywhere else.</p>
-    </section>
+    </section></Hy>
 
     <SurfaceDemo />
 
-    <section>
+    <Hy><section>
       <h2>Approach</h2>
       <p>Locally refined (LR) B-splines allow refinement in one parametric direction at a time, along individual mesh lines. We use features detected in the data to decide <em>where</em> to refine and <em>in which direction</em>, so new degrees of freedom line up with the structure of the surface instead of being spread uniformly.</p>
       <p>I led the implementation of the anisotropic refinement module in <a href="https://gismo.github.io/" target="_blank" rel="noopener noreferrer">G+Smo</a>, the open-source C++ library for geometry and isogeometric analysis, making it usable for adaptive surface reconstruction.</p>
-    </section>
+    </section></Hy>
 
     <section class="todo">
       <h2>Results</h2>

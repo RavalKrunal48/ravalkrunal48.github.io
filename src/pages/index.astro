@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar.astro';
 import Icon from '../components/Icon.astro';
 import { about, experience, education, projects, talks, awards, profile } from '../data/profile';
 import { parseBib } from '../lib/bibtex';
+import { hy } from '../lib/hyphenate';
 import bib from '../data/papers.bib?raw';
 
 const papers = parseBib(bib);
@@ -11,6 +12,7 @@ const articles = papers.filter((p) => p.type === 'article').sort((a, b) => (b.ye
 const thesis = papers.filter((p) => p.type === 'phdthesis');
 const drafts = papers.filter((p) => p.type === 'unpublished');
 
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const me = profile.name;
 const paperLink = (p: (typeof papers)[number]) => (p.doi ? `https://doi.org/${p.doi}` : p.html);
@@ -31,7 +33,7 @@ const sections = [
     <main id="content">
       <section id="about" aria-label="About">
         <h2 class="sec">About</h2>
-        {about.map((p) => <p set:html={md(p)} />)}
+        {about.map((p) => <p set:html={hy(md(p))} />)}
       </section>
 
       <section id="experience">
@@ -43,7 +45,7 @@ const sections = [
               <div>
                 <h3>{j.title} <span class="at">· {j.org}</span></h3>
                 {j.place && <p class="place">{j.place}</p>}
-                <ul class="points">{j.points.map((pt) => <li>{pt}</li>)}</ul>
+                <ul class="points">{j.points.map((pt) => <li set:html={hy(pt)} />)}</ul>
                 {j.tags && <ul class="tag-list">{j.tags.map((t) => <li class="tag">{t}</li>)}</ul>}
               </div>
             </li>
@@ -71,7 +73,7 @@ const sections = [
                     {p.title.split(' ').slice(0, -1).join(' ')}{' '}
                     <span class="nowrap">{p.title.split(' ').at(-1)}{href && <span class="go"><Icon name="arrow" size={15} /></span>}</span>
                   </h3>
-                  <p class="sum">{p.summary}</p>
+                  <p class="sum" set:html={hy(p.summary)} />
                   <ul class="tag-list">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
                 </Tag>
               </li>
@@ -102,7 +104,7 @@ const sections = [
                 {p.abstract && (
                   <details>
                     <summary>Abstract</summary>
-                    <p>{p.abstract}</p>
+                    <p set:html={hy(esc(p.abstract))} />
                   </details>
                 )}
               </div>
@@ -133,7 +135,7 @@ const sections = [
 
       <section id="contact">
         <h2 class="sec">Contact</h2>
-        <p class="lead">I’m interested in roles where geometry, simulation and machine learning meet real engineering products. The quickest way to reach me is email.</p>
+        <p class="lead" set:html={hy('I’m interested in roles where geometry, simulation and machine learning meet real engineering products. The quickest way to reach me is email.')} />
         <a class="button" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> {profile.email}</a>
       </section>
 
@@ -145,14 +147,12 @@ const sections = [
 </Base>
 
 <style>
-  .page {
-    max-width: 1520px; margin: 0 auto; padding: 0 16px;
-  }
-  @media (min-width: 1024px) {
-    .page { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: clamp(3rem, 5vw, 6rem); padding: 0 clamp(2.5rem, 4vw, 5rem); }
-    main { padding: 6rem 0 4rem; }
-  }
+  .page { padding: 0 16px; }
   @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
+  @media (min-width: 1024px) {
+    .page { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); padding: 0; }
+    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 6rem clamp(2.5rem, 5vw, 6rem) 4rem; }
+  }
 
   section { margin-bottom: 7rem; }
   @media (max-width: 1023.98px) { section { margin-bottom: 4.5rem; padding-top: 1.5rem; } }
@@ -171,7 +171,7 @@ const sections = [
   @media (max-width: 639.98px) { .item { grid-template-columns: 1fr; gap: .35rem; } }
   .item h3, .pub h3 { font-size: 1.04rem; font-weight: 600; line-height: 1.4; }
   .at { font-weight: 500; color: var(--muted); }
-  .when { margin: 0; padding-top: .18rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .when { margin: 0; padding-top: .18rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent2); font-variant-numeric: tabular-nums; }
   .place { margin: .1rem 0 0; font-size: .88rem; color: var(--faint); }
   .points { max-width: 46rem; }
   .points li { position: relative; padding-left: 1rem; margin-top: .45rem; font-size: .95rem; }
@@ -186,7 +186,7 @@ const sections = [
   }
   .card h3 { font-size: 1.06rem; font-weight: 600; line-height: 1.4; margin-top: .55rem; }
   .card .when { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 0; }
-  .badge { font-size: .7rem; letter-spacing: .04em; text-transform: none; font-weight: 600; color: var(--accent); }
+  .badge { font-size: .7rem; letter-spacing: .04em; text-transform: none; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: .1rem .5rem; border-radius: 999px; }
   .sum { margin: .55rem 0 0; font-size: .95rem; }
   .card .tag-list { margin-top: auto; padding-top: 1rem; }
   .card.linked:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); transform: translateY(-2px); box-shadow: 0 10px 30px -18px rgba(0,0,0,.35); }
