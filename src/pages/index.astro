@@ -9,8 +9,10 @@ import { hy } from '../lib/hyphenate';
 import bib from '../data/papers.bib?raw';
 
 const papers = parseBib(bib);
-const articles = papers.filter((p) => p.type === 'article').sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
-const thesis = papers.filter((p) => p.type === 'phdthesis');
+// Published work (articles and thesis), newest first; the thesis sorts after articles of the same year
+const published = papers
+  .filter((p) => p.type === 'article' || p.type === 'phdthesis')
+  .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || Number(a.type === 'phdthesis') - Number(b.type === 'phdthesis'));
 const drafts = papers.filter((p) => p.type === 'unpublished');
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -34,36 +36,35 @@ const sections = [
     <main id="content">
       <section id="about" aria-label="About">
         <h2 class="sec">About</h2>
-        {about.map((p) => <p set:html={hy(md(p))} />)}
+        {about.map((p, i) => <p class:list={{ intro: i === 0 }} set:html={hy(md(p))} />)}
       </section>
 
       <section id="experience">
         <h2 class="sec">Experience</h2>
-        <ol class="items">
+        <ol class="entries">
           {experience.map((j) => (
-            <li class="item">
-              <p class="when">{j.period.split('\n').map((l) => <span class="line">{l}</span>)}</p>
+            <li class="entry">
               <div>
-                <h3>{j.title} <span class="at">· {j.org}</span></h3>
-                {j.place && <p class="place">{j.place}</p>}
-                {j.supervisors && <p class="people">{j.supervisors.length > 1 ? 'Supervisors' : 'Supervisor'}: <People list={j.supervisors} /></p>}
-                <ul class="points">{j.points.map((pt) => <li set:html={hy(esc(pt))} />)}</ul>
-                {j.tags && <ul class="tag-list">{j.tags.map((t) => <li class="tag">{t}</li>)}</ul>}
+                <h3 class="e-title">{j.org}</h3>
+                <p class="e-sub">{j.title}</p>
+                {j.place && <p class="e-meta">{j.place}</p>}
+                {j.supervisors && <p class="e-meta"><span class="k">{j.supervisors.length > 1 ? 'Supervisors' : 'Supervisor'}</span> <People list={j.supervisors} /></p>}
               </div>
+              <p class="e-date">{j.period.split('\n').map((l) => <span>{l}</span>)}</p>
             </li>
           ))}
         </ol>
         <h3 class="sub">Education</h3>
-        <ol class="items edu">
+        <ol class="entries">
           {education.map((e) => (
-            <li class="item">
-              <p class="when">{e.period}</p>
+            <li class="entry">
               <div>
-                <h3>{e.title}</h3>
-                <p class="place">{e.org}{e.grade && <> · <span class="grade">{e.grade}</span></>}</p>
-                <p class="thesis"><span class="k">Thesis</span> {e.thesis}</p>
-                {e.advisors.length > 0 && <p class="people">{e.advisors.length > 1 ? 'Advisors' : 'Advisor'}: <People list={e.advisors} /></p>}
+                <h3 class="e-title">{e.org}</h3>
+                <p class="e-sub">{e.title}{e.grade && <span class="grade"> · {e.grade}</span>}</p>
+                <p class="e-meta"><span class="k">Thesis</span> {e.thesis}</p>
+                {e.advisors.length > 0 && <p class="e-meta"><span class="k">{e.advisors.length > 1 ? 'Advisors' : 'Advisor'}</span> <People list={e.advisors} /></p>}
               </div>
+              <p class="e-date"><span>{e.period}</span></p>
             </li>
           ))}
         </ol>
@@ -99,7 +100,7 @@ const sections = [
       <section id="publications">
         <h2 class="sec">Publications</h2>
         <ol class="pubs">
-          {[...articles, ...thesis].map((p) => (
+          {published.map((p) => (
             <li class="pub">
               <p class="when">{p.year}</p>
               <div>
@@ -156,11 +157,14 @@ const sections = [
           ))}
         </ol>
         <h3 class="sub">Fellowships, grants &amp; awards</h3>
-        <ul class="compact">
+        <ol class="entries awards">
           {awards.map((a) => (
-            <li><span class="when">{a.year}</span><span>{a.href ? <a class="link" href={a.href} target="_blank" rel="noopener noreferrer">{a.title}</a> : a.title}</span></li>
+            <li class="entry">
+              <h3 class="e-title">{a.href ? <a href={a.href} target="_blank" rel="noopener noreferrer">{a.title}</a> : a.title}</h3>
+              <p class="e-date"><span>{a.year}</span></p>
+            </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
       <section id="contact">
@@ -177,108 +181,119 @@ const sections = [
 </Base>
 
 <style>
+  /* Type scale: section 2.75rem serif → subsection 1.5rem serif → entry 1.2rem → detail .92rem */
   .page { padding: 0 16px; }
   @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
   @media (min-width: 1024px) {
     .page { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); padding: 0; }
-    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 6rem clamp(2.5rem, 5vw, 6rem) 4rem; }
+    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 5rem clamp(2.5rem, 5vw, 6rem) 4rem; }
   }
 
-  section { margin-bottom: 7rem; }
-  @media (max-width: 1023.98px) { section { margin-bottom: 4.5rem; padding-top: 1.5rem; } }
+  section { margin-bottom: 7.5rem; }
+  @media (max-width: 1023.98px) { section { margin-bottom: 5rem; padding-top: 2rem; } }
   .sec {
-    font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text);
-    margin-bottom: 1.6rem;
+    font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 2.85rem); font-weight: 600; letter-spacing: -0.015em;
+    line-height: 1.1; color: var(--text); margin-bottom: 2.25rem;
   }
-  @media (min-width: 1024px) { .sec { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
-  #about p { margin: 0 0 1.1rem; font-size: 1.04rem; max-width: 50rem; }
+  .sec::after { content: ''; display: block; width: 3rem; height: 3px; margin-top: .9rem; border-radius: 2px; background: var(--accent2); }
+  .sub { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; color: var(--text); margin: 4rem 0 1.5rem; }
+  .sub.first { margin-top: 0; }
+  .k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .4rem; }
 
-  .items, .pubs, .compact, .plain, .drafts, .points { list-style: none; margin: 0; padding: 0; }
-  .item {
-    display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: 1.25rem; margin: 0 -1.25rem 1rem;
-    border-radius: 10px; border: 1px solid transparent; transition: background .2s, border-color .2s;
+  /* About */
+  #about p { margin: 0 0 1.15rem; font-size: 1.04rem; max-width: 50rem; }
+  #about p.intro { font-size: 1.3rem; line-height: 1.6; color: var(--text); margin-bottom: 1.5rem; }
+
+  /* Entries: experience, education, awards */
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 2rem; padding: 1.35rem 0; border-top: 1px solid var(--line); }
+  .entry:first-child { border-top: 0; padding-top: 0; }
+  .e-title { font-size: 1.22rem; font-weight: 650; line-height: 1.35; color: var(--text); }
+  .e-title a:hover { color: var(--accent); }
+  .e-sub { margin: .2rem 0 0; font-size: 1.04rem; font-weight: 500; color: var(--accent); }
+  .grade { color: var(--muted); font-weight: 400; }
+  .e-meta { margin: .3rem 0 0; font-size: .92rem; color: var(--muted); }
+  .e-date { margin: 0; padding-top: .2rem; text-align: right; font-size: .92rem; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .e-date span { display: block; }
+  .awards .e-title { font-size: 1.05rem; font-weight: 600; }
+  .awards .entry { padding: 1rem 0; }
+  @media (max-width: 639.98px) {
+    .entry { grid-template-columns: 1fr; }
+    .e-date { order: -1; text-align: left; padding: 0 0 .2rem; font-size: .85rem; }
   }
-  @media (max-width: 639.98px) { .item { grid-template-columns: 1fr; gap: .35rem; } }
-  .item h3, .pub h3 { font-size: 1.04rem; font-weight: 600; line-height: 1.4; }
-  .at { font-weight: 500; color: var(--muted); }
-  .when { margin: 0; padding-top: .18rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent2); font-variant-numeric: tabular-nums; }
-  .place { margin: .1rem 0 0; font-size: .88rem; color: var(--faint); }
-  .when .line { display: block; }
-  .item .when, .year .when, .compact .when, .pub .when { white-space: nowrap; }
-  .people { margin: .2rem 0 0; font-size: .88rem; color: var(--muted); }
-  .grade { color: var(--muted); font-weight: 500; }
-  .thesis { margin: .45rem 0 0; font-size: .93rem; }
-  .k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .35rem; }
-  .edu .item { margin-bottom: .25rem; }
-  .skills { display: grid; grid-template-columns: 10rem 1fr; gap: .7rem 1.25rem; margin: 0; }
-  .skills dt { font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent2); padding-top: .2rem; }
-  .skills dd { margin: 0; font-size: .95rem; max-width: 50rem; }
-  @media (max-width: 639.98px) { .skills { grid-template-columns: 1fr; gap: .15rem; } .skills dd { margin-bottom: .6rem; } }
-  .points { max-width: 46rem; }
-  .points li { position: relative; padding-left: 1rem; margin-top: .45rem; font-size: .95rem; }
-  .points li::before { content: ''; position: absolute; left: 0; top: .72em; width: .35rem; height: 1px; background: var(--faint); }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: 11rem 1fr; gap: .8rem 1.5rem; margin: 0; }
+  .skills dt { font-size: .98rem; font-weight: 600; color: var(--text); }
+  .skills dd { margin: 0; font-size: .98rem; max-width: 50rem; }
+  @media (max-width: 639.98px) { .skills { grid-template-columns: 1fr; gap: .1rem; } .skills dd { margin-bottom: .7rem; } }
+
+  /* Projects */
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
   @media (min-width: 1280px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .grid > li { display: flex; }
   .card {
-    display: flex; flex-direction: column; width: 100%; padding: 1.5rem 1.6rem 1.4rem;
+    display: flex; flex-direction: column; width: 100%; padding: 1.6rem 1.7rem 1.5rem;
     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
     transition: border-color .2s, transform .2s, box-shadow .2s;
   }
-  .card h3 { font-size: 1.06rem; font-weight: 600; line-height: 1.4; margin-top: .55rem; }
-  .card .when { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 0; }
-  .badge { font-size: .7rem; letter-spacing: .04em; text-transform: none; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: .1rem .5rem; border-radius: 999px; }
-  .sum { margin: .55rem 0 0; font-size: .95rem; }
-  .card .tag-list { margin-top: auto; padding-top: 1rem; }
+  .when { margin: 0; font-size: .85rem; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .card .when { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .card h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.35; margin-top: .6rem; color: var(--text); }
+  .badge { font-size: .72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: .12rem .55rem; border-radius: 999px; }
+  .sum { margin: .65rem 0 0; font-size: .98rem; }
+  .card .tag-list { margin-top: auto; padding-top: 1.1rem; }
   .card.linked:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); transform: translateY(-2px); box-shadow: 0 10px 30px -18px rgba(0,0,0,.35); }
   .card.linked:hover h3 { color: var(--accent); }
   .nowrap { white-space: nowrap; }
   .go { display: inline-flex; margin-left: .3rem; vertical-align: -1px; transition: transform .2s; }
   .card.linked:hover .go { transform: translate(3px, -3px); }
 
-  .sub { font-size: .95rem; font-weight: 600; margin: 2.5rem 0 1rem; }
-  .compact li { display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: .45rem 0; font-size: .95rem; }
-  @media (max-width: 639.98px) { .compact li { grid-template-columns: 1fr; gap: 0; } }
-  .compact .when { padding-top: .2rem; }
-  .faint { color: var(--faint); }
-  .sub.first { margin-top: 0; }
-  .years { list-style: none; margin: 0; padding: 0; }
-  .year { display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: 1rem 0; border-top: 1px solid var(--line); }
-  .year:first-child { border-top: 0; padding-top: .25rem; }
-  @media (max-width: 639.98px) { .year { grid-template-columns: 1fr; gap: .4rem; } }
-  .meets { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
-  .meets li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; row-gap: .15rem; }
-  .mtitle { color: var(--text); font-weight: 500; font-size: .95rem; line-height: 1.45; }
-  .mtitle:hover { color: var(--accent); }
-  .role { font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: var(--accent2); border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent); border-radius: 999px; padding: 0 .5rem; line-height: 1.6; white-space: nowrap; }
-  .mmeta { flex-basis: 100%; font-size: .85rem; color: var(--faint); }
-
-  .pub > div { max-width: 50rem; }
-  .pub { display: grid; grid-template-columns: 10rem 1fr; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  /* Publications */
+  .pubs, .drafts { list-style: none; margin: 0; padding: 0; }
+  .pub { display: grid; grid-template-columns: 5rem 1fr; gap: 1.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
   .pub:first-child { border-top: 0; padding-top: 0; }
-  @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .25rem; } }
-  .pub .title { border: 0; }
+  .pub > div { max-width: 52rem; }
+  .pub .when { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
+  @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .3rem; } .pub .when { font-size: 1.1rem; } }
+  .pub h3 { font-size: 1.15rem; font-weight: 650; line-height: 1.4; }
+  .pub .title { color: var(--text); border: 0; }
   .pub .title:hover { color: var(--accent); }
-  .authors { margin: .35rem 0 0; font-size: .9rem; }
-  .venue { margin: .15rem 0 0; font-size: .9rem; color: var(--faint); }
-  .plinks { display: flex; gap: .5rem; margin: .6rem 0 0; }
-  .plinks a { font-size: .74rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: .1rem .5rem; }
+  .authors { margin: .4rem 0 0; font-size: .95rem; }
+  .venue { margin: .15rem 0 0; font-size: .92rem; color: var(--faint); }
+  .plinks { display: flex; gap: .5rem; margin: .7rem 0 0; }
+  .plinks a { font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: .12rem .55rem; }
   .plinks a:hover { border-color: var(--accent); }
-  details { margin-top: .6rem; font-size: .9rem; }
-  summary { cursor: pointer; color: var(--faint); font-size: .82rem; font-weight: 500; width: fit-content; }
+  details { margin-top: .7rem; font-size: .93rem; }
+  summary { cursor: pointer; color: var(--faint); font-size: .85rem; font-weight: 500; width: fit-content; }
   summary:hover { color: var(--text); }
   details p { margin: .5rem 0 0; }
-  .drafts li { display: flex; flex-direction: column; padding: .5rem 0; }
-  .dtitle { color: var(--text); font-weight: 500; font-size: .95rem; }
-  .drafts .authors { margin: .1rem 0 0; }
+  .drafts li { display: flex; flex-direction: column; padding: .7rem 0; border-top: 1px solid var(--line); }
+  .drafts li:first-child { border-top: 0; padding-top: 0; }
+  .dtitle { color: var(--text); font-weight: 600; font-size: 1.05rem; }
+  .drafts .authors { margin: .2rem 0 0; }
+
+  /* Conferences */
+  .years { list-style: none; margin: 0; padding: 0; }
+  .year { display: grid; grid-template-columns: 5rem 1fr; gap: 1.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
+  .year:first-child { border-top: 0; padding-top: 0; }
+  .year > .when { font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; }
+  @media (max-width: 639.98px) { .year { grid-template-columns: 1fr; gap: .6rem; } .year > .when { font-size: 1.1rem; } }
+  .meets { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .meets li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; row-gap: .15rem; }
+  .mtitle { color: var(--text); font-weight: 600; font-size: 1.02rem; line-height: 1.45; }
+  .mtitle:hover { color: var(--accent); }
+  .role { font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--accent2); border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent); border-radius: 999px; padding: 0 .5rem; line-height: 1.6; white-space: nowrap; }
+  .mmeta { flex-basis: 100%; font-size: .9rem; color: var(--muted); }
+
+  /* Contact */
+  .lead { font-size: 1.3rem; line-height: 1.6; color: var(--text); max-width: 40rem; margin: 0 0 1.75rem; }
+  .button {
+    display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.3rem; border-radius: 8px;
+    background: var(--accent); color: var(--bg); font-weight: 600; transition: background .2s, transform .2s;
+  }
+  .button:hover { background: color-mix(in srgb, var(--accent) 85%, #000); transform: translateY(-1px); }
 
   @media (min-width: 1440px) { main { font-size: 1.0625rem; } }
-  .lead { font-size: 1.04rem; max-width: 34rem; margin: 0 0 1.5rem; }
-  .button {
-    display: inline-flex; align-items: center; gap: .6rem; padding: .75rem 1.2rem; border-radius: 8px;
-    border: 1px solid var(--accent); color: var(--accent); font-weight: 500; transition: background .2s;
-  }
-  .button:hover { background: var(--accent-soft); }
-
-  footer { font-size: .82rem; color: var(--faint); padding-bottom: 2rem; }
+  footer { font-size: .85rem; color: var(--faint); padding-bottom: 2rem; }
 </style>

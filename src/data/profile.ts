@@ -32,8 +32,6 @@ export interface Job {
   org: string;
   place?: string;
   supervisors?: Person[];
-  points: string[];
-  tags?: string[];
 }
 
 const manni = { name: 'Carla Manni', href: 'http://www.mat.uniroma2.it/~manni/home_ing.html' };
@@ -42,23 +40,14 @@ const dokken = { name: 'Tor Dokken', href: 'https://www.sintef.no/en/all-employe
 const muntingh = { name: 'Georg Muntingh', href: 'https://www.sintef.no/en/all-employees/employee/georg.muntingh/' };
 const meschke = { name: 'Günther Meschke', href: 'https://www.sd.ruhr-uni-bochum.de/mitarbeiter/Meschke.html' };
 
-// Sources: 2026 CVs (KRaval_CV and Raval_CV_A_Classic) and the old site's CV page (supervisor links).
+// Sources: 2026 CVs and the old site's CV page (supervisor links). Role descriptions are kept in the
+// detailed CV only; the site lists organisation, role, place and dates.
 export const experience: Job[] = [
   {
     period: 'Jan 2026 — Now',
     title: 'Algorithm Engineer',
     org: 'Hanomi AI',
     place: 'Bangalore, India',
-    points: [
-      'Start-up automating 2D production drawings from 3D CAD models for manufacturing.',
-      'Built the company’s drawing-capability benchmark from scratch (about 320 reviewed parts), scoring both drawing completeness and drafter effort with cause-level loss attribution; adopted by the CEO and CTO as the standard run before every deployment.',
-      'Developed a closed-form pose-matching method for similar B-rep parts (exact principal axes of inertia, symmetry-candidate scoring, ambiguity flags), consistent in both directions on 13 customer part pairs, with global registration (FGR) kept as fallback.',
-      'Led a stage-by-stage gap study of transferring dimensions and GD&T from client reference drawings to similar parts (26 runs, about 50 root-caused issues), showing most losses began in drawing parsing and setting the team’s fix order.',
-      'Built a hybrid B-rep rules and vision-language-model pipeline that keeps embossments and other non-functional features off drawings; verified by full-corpus A/B testing, with detection about 30% faster.',
-      'Instrumented SolidWorks to log drafter actions and validated the drawing exporter on 4,500+ annotations from 50 customer drawings, producing a severity-ranked fix list for the export pipeline.',
-      'Defined target-customer strategy from measured capability (about 870 part types across 11 industry verticals); led the mechanical team through a 240-drawing dimension-level review in 18 hours, and manage the engineer who runs the review process.',
-    ],
-    tags: ['B-rep', 'Python', 'OpenCASCADE', 'SolidWorks API', 'VLMs', 'Benchmarking'],
   },
   {
     period: 'Dec 2024 — Nov 2025',
@@ -66,12 +55,6 @@ export const experience: Job[] = [
     org: 'University of Florence',
     place: 'Department of Mathematics and Computer Science, Florence, Italy',
     supervisors: [{ name: 'Carlotta Giannelli', href: 'https://people.dimai.unifi.it/giannelli/' }],
-    points: [
-      'Led the implementation of the anisotropic mesh refinement module in the open-source C++ library G+Smo, making it capable of adaptive surface reconstruction.',
-      'Guided the development of a fault-detection algorithm driven by deep-learning models that steers anisotropic LR B-spline refinement for faster construction of complex geometries; published in Computer-Aided Design (2026).',
-      'Developing a neural-network-based surface reconstruction method using quasi-conformal parametrization of 3D point-cloud data.',
-    ],
-    tags: ['C++', 'G+Smo', 'LR B-splines', 'PyTorch', 'Point clouds'],
   },
   {
     period: 'Nov 2020 — Nov 2024',
@@ -79,14 +62,6 @@ export const experience: Job[] = [
     org: 'University of Rome “Tor Vergata”',
     place: 'Department of Mathematics, Rome, Italy',
     supervisors: [manni, speleers],
-    points: [
-      'Designed a Tchebycheffian spline-based enriched solution space (an alternative to conventional polynomial splines) to enhance accuracy and efficiency in heat-transfer and fluid-flow simulations.',
-      'Developed adaptive refinement strategies on locally refined (LR) meshes using such enriched spaces, further reducing the computational cost of solving PDEs.',
-      'Developed optimal refinement techniques to ensure well-graded and analysis-suitable LR meshes.',
-      'Created a MATLAB toolbox for isogeometric analysis (IGA) with adaptive refinement, enriched space design, and parallel computing for simulations.',
-      'Delivered research presentations at several international conferences and organized specialized mini-symposia.',
-    ],
-    tags: ['Isogeometric analysis', 'MATLAB', 'PDEs', 'Splines'],
   },
   {
     period: 'May — Jun 2023\nMar — May 2022',
@@ -94,10 +69,6 @@ export const experience: Job[] = [
     org: 'SINTEF Digital',
     place: 'Mathematics and Cybernetics, Oslo, Norway',
     supervisors: [dokken, muntingh],
-    points: [
-      'Developed a local refinement strategy for non-uniform degree B-splines on LR meshes, improving flexibility in adaptive IGA.',
-      'Designed efficient data structures for non-uniform degree B-splines, demonstrating their superiority over uniform-degree splines in engineering simulations.',
-    ],
   },
   {
     period: 'Sep — Nov 2022',
@@ -105,7 +76,6 @@ export const experience: Job[] = [
     org: 'University of Strathclyde',
     place: 'Department of Naval Architecture, Ocean and Marine Engineering, Glasgow, Scotland',
     supervisors: [{ name: 'Panagiotis Kaklis', href: 'https://www.strath.ac.uk/staff/kaklispanagiotisprof/' }],
-    points: ['Modelled aerofoil geometries using non-uniform degree B-splines, enhancing accuracy in design applications.'],
   },
   {
     period: 'Dec 2018 — Sep 2020',
@@ -113,23 +83,12 @@ export const experience: Job[] = [
     org: 'Ruhr University Bochum',
     place: 'Institute for Structural Mechanics, Bochum, Germany',
     supervisors: [meschke],
-    points: [
-      'Developed a multi-patch isogeometric simulation model for mechanized tunnelling in the Python-based Kratos Multiphysics framework, validating IGA against FEM-based tunnelling simulations.',
-      'Benchmarked adaptive IGA for linear elasticity problems using hierarchical B-splines.',
-      'Created a T-mesh reader in C++ to export Rhino-generated models for analysis in Kratos.',
-    ],
-    tags: ['Kratos', 'Python', 'C++', 'FEM', 'Rhino'],
   },
   {
     period: 'Jan — Oct 2016',
     title: 'Industrial Internships, Design and Manufacturing',
     org: 'Ferromatik Milacron and others',
     place: 'Gujarat, India',
-    points: [
-      'Designed and manufactured a bag-house dust collector, working end to end from market research and CAD modelling (AutoCAD, Creo) to final delivery, with a cost saving of at least 3% and a design adopted by the client.',
-      'Modelled machine components and assemblies for manufacturing systems (injection moulding, extrusion and machining).',
-    ],
-    tags: ['AutoCAD', 'Creo', 'Mechanical design'],
   },
 ];
 
