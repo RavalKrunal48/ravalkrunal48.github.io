@@ -48,7 +48,7 @@ const sections = [
                 <h3 class="e-title">{j.org}</h3>
                 <p class="e-sub">{j.title}</p>
                 {j.place && <p class="e-meta">{j.place}</p>}
-                {j.supervisors && <p class="e-meta"><span class="k">{j.supervisors.length > 1 ? 'Supervisors' : 'Supervisor'}</span> <People list={j.supervisors} /></p>}
+                {j.supervisors && <p class="e-meta"><span class="k">In collaboration with</span> <People list={j.supervisors} /></p>}
               </div>
               <p class="e-date">{j.period.split('\n').map((l) => <span>{l}</span>)}</p>
             </li>
