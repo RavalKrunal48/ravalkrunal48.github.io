@@ -32,6 +32,8 @@ export interface Job {
   org: string;
   place?: string;
   supervisors?: Person[];
+  logo?: string; // file name in src/assets/logos
+  url?: string;
 }
 
 const manni = { name: 'Carla Manni', href: 'http://www.mat.uniroma2.it/~manni/home_ing.html' };
@@ -47,12 +49,16 @@ export const experience: Job[] = [
     period: 'Jan 2026 — Now',
     title: 'Algorithm Engineer',
     org: 'Hanomi AI',
+    logo: 'hanomi',
+    url: 'https://www.hanomi.ai/',
     place: 'Bangalore, India',
   },
   {
     period: 'Dec 2024 — Nov 2025',
     title: 'Postdoctoral Researcher',
     org: 'University of Florence',
+    logo: 'unifi',
+    url: 'https://www.unifi.it/',
     place: 'Department of Mathematics and Computer Science, Florence, Italy',
     supervisors: [{ name: 'Carlotta Giannelli', href: 'https://people.dimai.unifi.it/giannelli/' }],
   },
@@ -60,6 +66,8 @@ export const experience: Job[] = [
     period: 'Nov 2020 — Nov 2024',
     title: 'Doctoral Researcher, Marie Skłodowska-Curie Fellow',
     org: 'University of Rome “Tor Vergata”',
+    logo: 'tor-vergata',
+    url: 'https://web.uniroma2.it/',
     place: 'Department of Mathematics, Rome, Italy',
     supervisors: [manni, speleers],
   },
@@ -67,6 +75,8 @@ export const experience: Job[] = [
     period: 'May — Jun 2023\nMar — May 2022',
     title: 'Visiting Researcher',
     org: 'SINTEF Digital',
+    logo: 'sintef',
+    url: 'https://www.sintef.no/en/digital/',
     place: 'Mathematics and Cybernetics, Oslo, Norway',
     supervisors: [dokken, muntingh],
   },
@@ -74,6 +84,8 @@ export const experience: Job[] = [
     period: 'Sep — Nov 2022',
     title: 'Visiting Researcher',
     org: 'University of Strathclyde',
+    logo: 'strathclyde',
+    url: 'https://www.strath.ac.uk/',
     place: 'Department of Naval Architecture, Ocean and Marine Engineering, Glasgow, Scotland',
     supervisors: [{ name: 'Panagiotis Kaklis', href: 'https://www.strath.ac.uk/staff/kaklispanagiotisprof/' }],
   },
@@ -81,6 +93,8 @@ export const experience: Job[] = [
     period: 'Dec 2018 — Sep 2020',
     title: 'Research Assistant',
     org: 'Ruhr University Bochum',
+    logo: 'rub',
+    url: 'https://www.ruhr-uni-bochum.de/en',
     place: 'Institute for Structural Mechanics, Bochum, Germany',
     supervisors: [meschke],
   },
@@ -88,6 +102,8 @@ export const experience: Job[] = [
     period: 'Jan — Oct 2016',
     title: 'Industrial Internships, Design and Manufacturing',
     org: 'Ferromatik Milacron and others',
+    logo: 'milacron',
+    url: 'https://www.milacron.com/',
     place: 'Gujarat, India',
   },
 ];
@@ -97,6 +113,8 @@ export const education = [
     period: 'Nov 2020 — Jun 2024',
     title: 'Ph.D. in Mathematics (Marie Skłodowska-Curie Fellowship)',
     org: 'University of Rome “Tor Vergata”, Italy',
+    logo: 'tor-vergata',
+    url: 'https://web.uniroma2.it/',
     thesis: 'Non-uniform degree and Tchebycheffian spline technologies for adaptive isogeometric analysis',
     advisors: [manni, speleers],
   },
@@ -104,6 +122,8 @@ export const education = [
     period: '2017 — 2019',
     title: 'M.Sc. in Computational Engineering',
     org: 'Ruhr University Bochum, Germany',
+    logo: 'rub',
+    url: 'https://www.ruhr-uni-bochum.de/en',
     grade: 'Grade 1.2 (German scale)',
     thesis: 'An isogeometric approach for tunnel engineering simulation',
     advisors: [
@@ -115,6 +135,8 @@ export const education = [
     period: '2013 — 2017',
     title: 'B.E. in Mechanical Engineering',
     org: 'Gujarat Technological University, India',
+    logo: 'gtu',
+    url: 'https://www.gtu.ac.in/',
     grade: 'CGPA 9.1/10',
     thesis: 'Analysis of a tunnel kiln to improve thermal efficiency',
     advisors: [] as Person[],

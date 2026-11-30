@@ -5,8 +5,13 @@ import Icon from '../components/Icon.astro';
 import People from '../components/People.astro';
 import { about, experience, education, skills, projects, meetings, awards, profile } from '../data/profile';
 import { parseBib } from '../lib/bibtex';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { hy } from '../lib/hyphenate';
 import bib from '../data/papers.bib?raw';
+
+const logoFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
+const logo = (name?: string) => (name ? logoFiles[`../assets/logos/${name}.png`]?.default : undefined);
 
 const papers = parseBib(bib);
 // Published work (articles and thesis), newest first; the thesis sorts after articles of the same year
@@ -43,9 +48,10 @@ const sections = [
         <h2 class="sec">Experience</h2>
         <ol class="entries">
           {experience.map((j) => (
-            <li class="entry">
+            <li class="entry with-logo">
+              {logo(j.logo) && <Image class="e-logo" src={logo(j.logo)!} alt="" width={56} height={56} densities={[1, 2]} />}
               <div>
-                <h3 class="e-title">{j.org}</h3>
+                <h3 class="e-title">{j.url ? <a href={j.url} target="_blank" rel="noopener noreferrer">{j.org}</a> : j.org}</h3>
                 <p class="e-sub">{j.title}</p>
                 {j.place && <p class="e-meta">{j.place}</p>}
                 {j.supervisors && <p class="e-meta"><span class="k">In collaboration with</span> <People list={j.supervisors} /></p>}
@@ -57,9 +63,10 @@ const sections = [
         <h3 class="sub">Education</h3>
         <ol class="entries">
           {education.map((e) => (
-            <li class="entry">
+            <li class="entry with-logo">
+              {logo(e.logo) && <Image class="e-logo" src={logo(e.logo)!} alt="" width={56} height={56} densities={[1, 2]} />}
               <div>
-                <h3 class="e-title">{e.org}</h3>
+                <h3 class="e-title">{e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer">{e.org}</a> : e.org}</h3>
                 <p class="e-sub">{e.title}{e.grade && <span class="grade"> · {e.grade}</span>}</p>
                 <p class="e-meta"><span class="k">Thesis</span> {e.thesis}</p>
                 {e.advisors.length > 0 && <p class="e-meta"><span class="k">{e.advisors.length > 1 ? 'Advisors' : 'Advisor'}</span> <People list={e.advisors} /></p>}
@@ -208,6 +215,8 @@ const sections = [
   .entries { list-style: none; margin: 0; padding: 0; }
   .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 2rem; padding: 1.35rem 0; border-top: 1px solid var(--line); }
   .entry:first-child { border-top: 0; padding-top: 0; }
+  .entry.with-logo { grid-template-columns: 3.5rem minmax(0, 1fr) auto; column-gap: 1.25rem; }
+  .e-logo { width: 3.5rem; height: 3.5rem; border-radius: 10px; background: #fff; border: 1px solid var(--line); object-fit: contain; }
   .e-title { font-size: 1.22rem; font-weight: 650; line-height: 1.35; color: var(--text); }
   .e-title a:hover { color: var(--accent); }
   .e-sub { margin: .2rem 0 0; font-size: 1.04rem; font-weight: 500; color: var(--accent); }
@@ -220,6 +229,9 @@ const sections = [
   @media (max-width: 639.98px) {
     .entry { grid-template-columns: 1fr; }
     .e-date { order: -1; text-align: left; padding: 0 0 .2rem; font-size: .85rem; }
+    .entry.with-logo { grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: .9rem; }
+    .entry.with-logo .e-date { grid-column: 1 / -1; }
+    .e-logo { width: 2.75rem; height: 2.75rem; border-radius: 8px; }
   }
 
   /* Skills */
