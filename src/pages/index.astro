@@ -2,6 +2,8 @@
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import People from '../components/People.astro';
+import Poster from '../components/Poster.astro';
+import { posters } from '../data/posters';
 import { about, experience, education, skills, projects, meetings, awards, profile } from '../data/profile';
 import { parseBib } from '../lib/bibtex';
 import { Image } from 'astro:assets';
@@ -103,9 +105,10 @@ const sections = [
         <h2 class="sec">Publications</h2>
         <ol class="pubs">
           {published.map((p) => (
-            <li class="pub">
-              <p class="when">{p.year}</p>
+            <li class:list={['pub', { 'has-poster': !!posters[p.key] }]}>
+              {posters[p.key] ? <Poster id={p.key} title={p.title} /> : <p class="when">{p.year}</p>}
               <div>
+                {posters[p.key] && <p class="when kicker">{p.year} · {p.type === 'phdthesis' ? 'PhD thesis' : 'Journal article'}</p>}
                 <h3><a class="title" href={paperLink(p)} target="_blank" rel="noopener noreferrer">{p.title}</a></h3>
                 <p class="authors">
                   {p.authors.map((a, i) => (
@@ -245,6 +248,10 @@ const sections = [
   .pub { display: grid; grid-template-columns: 5rem 1fr; gap: 1.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
   .pub:first-child { border-top: 0; padding-top: 0; }
   .pub > div { max-width: 52rem; }
+  .pub.has-poster { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .pub .when.kicker { font-family: var(--sans); font-size: .85rem; line-height: 1.4; margin-bottom: .4rem; }
+  @media (max-width: 1279.98px) { .pub.has-poster { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.5rem; } }
+  @media (max-width: 899.98px) { .pub.has-poster { grid-template-columns: 1fr; } .pub.has-poster > div { order: -1; } }
   .pub .when { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
   @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .3rem; } .pub .when { font-size: 1.1rem; } }
   .pub h3 { font-size: 1.15rem; font-weight: 650; line-height: 1.4; }
