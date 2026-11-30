@@ -1,0 +1,35 @@
+---
+// Four-panel visual summary for a publication (placeholder for a designed poster).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { posters } from '../data/posters';
+
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+const panels = posters[id];
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/posters/*/*.webp', { eager: true });
+---
+{panels && (
+  <figure class="poster" aria-label={`Figures from: ${title}`}>
+    <ol>
+      {panels.map((p) => {
+        const img = files[`../assets/posters/${id}/${p.n}.webp`]?.default;
+        return img && (
+          <li>
+            <Image src={img} alt={p.caption} widths={[240, 360, 480, 720]} sizes="(min-width: 1280px) 190px, (min-width: 640px) 40vw, 45vw" loading="lazy" />
+            <span class="cap"><b>{p.n}</b>{p.caption}</span>
+          </li>
+        );
+      })}
+    </ol>
+  </figure>
+)}
+
+<style>
+  .poster { margin: 0; padding: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  li { display: flex; flex-direction: column; gap: .35rem; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
+  .cap { display: flex; align-items: baseline; gap: .4rem; font-size: .76rem; line-height: 1.35; color: var(--muted); }
+  .cap b { flex: none; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--accent2); color: var(--bg); font-size: .66rem; font-weight: 700; }
+</style>

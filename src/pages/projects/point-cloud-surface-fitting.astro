@@ -1,0 +1,89 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import SurfaceDemo from '../../components/SurfaceDemo.astro';
+import Hy from '../../components/Hy.astro';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'problem', label: 'The problem' },
+  { id: 'demo', label: 'Interactive demo' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'results', label: 'Results' },
+];
+const paper = 'https://doi.org/10.1016/j.cad.2026.104134';
+---
+<Site
+  sections={sections}
+  back={{ href: '/#projects', label: 'All projects' }}
+  title="Adaptive spline surfaces from scattered point clouds · Krunal Raval"
+  description="Case study: data-driven anisotropic refinement of LR B-splines for surface approximation of 3D point clouds."
+>
+  <section id="overview">
+    <p class="kicker">Case study · 2025</p>
+    <h1 class="title">Adaptive spline surfaces from scattered point clouds</h1>
+    <Hy><p class="lead">Placing surface detail only where the data asks for it: anisotropic refinement of LR B-splines, steered by features detected in the point cloud.</p></Hy>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Postdoctoral researcher; led the refinement implementation</dd></div>
+      <div><dt>Where</dt><dd>University of Florence</dd></div>
+      <div><dt>Stack</dt><dd>C++, G+Smo, LR B-splines</dd></div>
+      <div><dt>Output</dt><dd><a class="link" href={paper} target="_blank" rel="noopener noreferrer">Computer-Aided Design 199 (2026)</a></dd></div>
+    </dl>
+  </section>
+
+  <section id="problem">
+    <h2 class="sec">The problem</h2>
+    <Hy><p class="prose">Scanned or measured 3D data arrives as millions of unstructured points. Turning it into a smooth, CAD-ready surface means choosing where the surface gets its degrees of freedom. A uniform spline is either too coarse to follow sharp features such as faults and creases, or wastefully fine everywhere else.</p></Hy>
+  </section>
+
+  <section id="demo">
+    <h2 class="sec">Interactive demo</h2>
+    <SurfaceDemo />
+  </section>
+
+  <section id="approach">
+    <h2 class="sec">Approach</h2>
+    <Hy>
+      <p class="prose">Locally refined (LR) B-splines allow refinement in one parametric direction at a time, along individual mesh lines. We use features detected in the data to decide <em>where</em> to refine and <em>in which direction</em>, so new degrees of freedom line up with the structure of the surface instead of being spread uniformly.</p>
+      <p class="prose">I led the implementation of the anisotropic refinement module in <a href="https://gismo.github.io/" target="_blank" rel="noopener noreferrer">G+Smo</a>, the open-source C++ library for geometry and isogeometric analysis, making it usable for adaptive surface reconstruction.</p>
+    </Hy>
+  </section>
+
+  <section id="results">
+    <h2 class="sec">Results</h2>
+    <div class="todo">
+      <p>A summary of the results, comparing the error against the number of degrees of freedom for uniform, isotropic and anisotropic refinement, will be added here soon. Until then, the full comparison is in the paper.</p>
+    </div>
+    <p class="next">
+      <a class="button" href={paper} target="_blank" rel="noopener noreferrer">Read the paper <Icon name="arrow" size={16} /></a>
+      <a class="link" href="/#projects">Back to all projects</a>
+    </p>
+  </section>
+</Site>
+
+<style>
+  .kicker { margin: 0 0 .9rem; font-size: .85rem; font-weight: 600; color: var(--accent2); }
+  .title {
+    font-family: var(--serif); font-size: clamp(2.4rem, 4.2vw, 3.6rem); font-weight: 600; line-height: 1.08;
+    letter-spacing: -0.02em; color: var(--text); max-width: 22ch;
+  }
+  #overview .lead { margin: 1.5rem 0 0; }
+  .facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem 2rem;
+    margin: 2.5rem 0 0; padding: 1.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  dt { font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  dd { margin: .3rem 0 0; font-size: 1rem; font-weight: 500; color: var(--text); }
+  .prose { max-width: 50rem; margin: 0 0 1.15rem; font-size: 1.04rem; }
+  .prose a { color: var(--text); border-bottom: 1px solid var(--line); }
+  .prose a:hover { color: var(--accent); border-color: var(--accent); }
+  .todo { max-width: 50rem; border: 1px dashed var(--line); border-radius: 12px; padding: 1.25rem 1.5rem; background: var(--surface); }
+  .todo p { margin: 0; font-size: .95rem; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 2.5rem 0 0; }
+  .button {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .8rem 1.3rem; border-radius: 8px;
+    background: var(--accent); color: var(--bg); font-weight: 600; transition: background .2s, transform .2s;
+  }
+  .button:hover { background: color-mix(in srgb, var(--accent) 85%, #000); transform: translateY(-1px); }
+  :global(#demo .demo) { margin: 0; }
+</style>

@@ -1,0 +1,11 @@
+---
+import Site from '../layouts/Site.astro';
+const sections = [{ id: 'notfound', label: 'Page not found' }];
+---
+<Site sections={sections} back={{ href: '/', label: 'Home' }} title="Page not found · Krunal Raval">
+  <section id="notfound">
+    <h1 class="sec">Page not found</h1>
+    <p class="lead">This page doesn’t exist, or it moved when the site was redesigned.</p>
+    <p><a class="link" href="/">Go to the home page</a></p>
+  </section>
+</Site>

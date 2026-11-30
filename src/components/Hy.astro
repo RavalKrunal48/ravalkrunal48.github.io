@@ -1,0 +1,6 @@
+---
+// Hyphenates the HTML of its children at build time (use only around prose, not scripts).
+import { hy } from '../lib/hyphenate';
+const html = await Astro.slots.render('default');
+---
+<Fragment set:html={hy(html)} />
