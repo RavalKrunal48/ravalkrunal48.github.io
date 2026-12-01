@@ -153,7 +153,7 @@ const sections = [
                 {meetings.filter((m) => m.year === y).map((m) => (
                   <li>
                     <a class="mtitle" href={m.href} target="_blank" rel="noopener noreferrer">{m.event}</a>
-                    {m.role && <span class="role">{m.role}</span>}
+                    {m.roles?.map((r) => <span class="role">{r}</span>)}
                     <span class="mmeta">{m.dates} · {m.place}{m.extra && <> · <a class="link" href={m.extra.href} target="_blank" rel="noopener noreferrer">{m.extra.label}</a></>}</span>
                   </li>
                 ))}
