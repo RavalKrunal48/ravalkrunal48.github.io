@@ -205,28 +205,28 @@ export interface Meeting {
 }
 
 // Complete list from the previous site's Scientific Meetings page, plus later events confirmed by the owner.
-// Krunal presents at every event attended, so every entry gets 'Talk'; other roles (organiser, grant) follow it.
+// No 'Talk' tags: Krunal presents at every event attended, so the tag adds nothing. roles holds only organiser and grant roles.
 export const meetings: Meeting[] = [
-  { dates: '28 Sep – 2 Oct', year: 2025, event: 'Fourth International Conference on Subdivision, Geometric and Algebraic Methods, Isogeometric Analysis and Refinability in Italy (SMART 2025)', href: 'https://smart2025.unirc.it/', place: 'Reggio Calabria, Italy', roles: ['Talk'] },
-  { dates: '10 Mar', year: 2025, event: 'INdAM Project MAPLE Meeting', href: 'https://www.unifi.it/it/ricerca-e-innovazione/ricerca/pnrr/maple', place: 'Department of Mathematics, University of Pisa, Pisa, Italy', roles: ['Talk'] },
-  { dates: '23–27 Sep', year: 2024, event: 'CIME Summer School on High-Dimensional Approximation', href: 'https://www.mat.uniroma2.it/~speleers/cime2024/', place: 'Cetraro, Italy', roles: ['Talk', 'CIME grant'] },
-  { dates: '16–20 Sep', year: 2024, event: 'Fourth Conference of Young Applied Mathematicians (YAMC24)', href: 'https://www.yamc.it/', place: 'Rome, Italy', roles: ['Talk'] },
-  { dates: '8–12 Jul', year: 2024, event: 'Isogeometric Analysis: Theory, Applications, and New Trends', href: 'https://isoa.lakecomoschool.org/', place: 'Lake Como School of Advanced Studies, Como, Italy', roles: ['Talk'] },
-  { dates: '22–23 Feb', year: 2024, event: 'Workshop on Multiscale Modelling & Engineering Applications', href: 'https://sites.google.com/uniroma1.it/workshop2024-spoke-6-icsc/home-page?authuser=0', place: 'Centro Nazionale di Ricerca in HPC, Big Data and Quantum Computing, Rome, Italy', roles: ['Talk'] },
-  { dates: '18–22 Sep', year: 2023, event: 'Third Conference of Young Applied Mathematicians (YAMC23)', href: 'https://www.yamc.it/home', place: 'Siena, Italy', roles: ['Talk', 'Mini-symposium organiser'] },
-  { dates: '4–8 Sep', year: 2023, event: 'GRAPES Learning Week II: Industrial skills and advanced topics on ML', href: 'http://grapes-network.eu/event/learning-week-ii/', place: 'Institut de Matemàtiques, University of Barcelona, Spain', roles: ['Talk'] },
-  { dates: '3–5 Jul', year: 2023, event: 'SIAM Conference on Computational Geometric Design (GD23)', href: 'https://www.siam.org/conferences/cm/conference/gd23', place: 'Genoa, Italy', roles: ['Talk', 'Mini-symposium organiser'] },
-  { dates: '18–21 Jun', year: 2023, event: 'Eleventh International Conference on Isogeometric Analysis (IGA 2023)', href: 'https://iga2023.sciencesconf.org/', place: 'Lyon, France', roles: ['Talk'] },
-  { dates: '26 Feb – 3 Mar', year: 2023, event: 'SIAM Conference on Computational Science and Engineering (CSE23)', href: 'https://www.siam.org/conferences/cm/conference/cse23', place: 'Amsterdam, Netherlands', roles: ['Talk'], extra: { label: 'Abstract', href: 'https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=75663' } },
-  { dates: '14–17 Feb', year: 2023, event: 'GRAPES Software & Industrial Workshop II and ESR Days', href: 'http://grapes-network.eu/event/software-industrial-workshop-ii-and-esr-days/', place: 'Athens, Greece', roles: ['Talk', 'Organiser, ESR Days'] },
-  { dates: '5–9 Sep', year: 2022, event: 'INdAM Meeting: Approximation Theory and Numerical Analysis meet Algebra, Geometry, Topology', href: 'https://sites.google.com/view/splinescortona2022/', place: 'Cortona, Italy', roles: ['Talk'] },
-  { dates: '13–17 Jun', year: 2022, event: 'GRAPES Doctoral School II', href: 'http://grapes-network.eu/event/doctoral-school-ii/', place: 'Università della Svizzera italiana, Lugano, Switzerland', roles: ['Talk'] },
-  { dates: '5–9 Jun', year: 2022, event: '8th European Congress on Computational Methods in Applied Sciences and Engineering (ECCOMAS 2022)', href: 'https://www.eccomas2022.org/frontal/introduction.asp', place: 'Oslo, Norway', roles: ['Talk'] },
-  { dates: '6–8 Apr', year: 2022, event: 'Calcolo scientifico e modelli matematici: alla ricerca delle cose nascoste attraverso le cose manifeste', href: 'https://www1.mat.uniroma1.it/ricerca/convegni/2022/CS2022/info.html#program', place: 'CNR, Rome, Italy', roles: ['Talk'] },
-  { dates: '26–29 Sep', year: 2021, event: 'Virtual International Conference on Isogeometric Analysis (IGA 2021)', href: 'https://iga2021.sciencesconf.org/', place: 'Online', roles: ['Talk'] },
-  { dates: '6–10 Sep', year: 2021, event: 'GRAPES Learning Week I: Academic skills and advanced topics in CAD', href: 'http://grapes-network.eu/event/learning-week1/', place: 'Institut de Matemàtiques, University of Barcelona, Spain', roles: ['Talk'] },
-  { dates: '1–8 Feb', year: 2021, event: 'GRAPES Doctoral School I and Midterm Meeting', href: 'http://grapes-network.eu/event/doctoral-school-i-midterm-meeting/', place: 'Online', roles: ['Talk'] },
-  { dates: '5–6 Nov', year: 2020, event: 'GRAPES Kickoff Event', href: 'http://grapes-network.eu/event/kickoff-recruiting-event-rome/', place: 'Online', roles: ['Talk'] },
+  { dates: '28 Sep – 2 Oct', year: 2025, event: 'Fourth International Conference on Subdivision, Geometric and Algebraic Methods, Isogeometric Analysis and Refinability in Italy (SMART 2025)', href: 'https://smart2025.unirc.it/', place: 'Reggio Calabria, Italy' },
+  { dates: '10 Mar', year: 2025, event: 'INdAM Project MAPLE Meeting', href: 'https://www.unifi.it/it/ricerca-e-innovazione/ricerca/pnrr/maple', place: 'Department of Mathematics, University of Pisa, Pisa, Italy' },
+  { dates: '23–27 Sep', year: 2024, event: 'CIME Summer School on High-Dimensional Approximation', href: 'https://www.mat.uniroma2.it/~speleers/cime2024/', place: 'Cetraro, Italy', roles: ['CIME grant'] },
+  { dates: '16–20 Sep', year: 2024, event: 'Fourth Conference of Young Applied Mathematicians (YAMC24)', href: 'https://www.yamc.it/', place: 'Rome, Italy' },
+  { dates: '8–12 Jul', year: 2024, event: 'Isogeometric Analysis: Theory, Applications, and New Trends', href: 'https://isoa.lakecomoschool.org/', place: 'Lake Como School of Advanced Studies, Como, Italy' },
+  { dates: '22–23 Feb', year: 2024, event: 'Workshop on Multiscale Modelling & Engineering Applications', href: 'https://sites.google.com/uniroma1.it/workshop2024-spoke-6-icsc/home-page?authuser=0', place: 'Centro Nazionale di Ricerca in HPC, Big Data and Quantum Computing, Rome, Italy' },
+  { dates: '18–22 Sep', year: 2023, event: 'Third Conference of Young Applied Mathematicians (YAMC23)', href: 'https://www.yamc.it/home', place: 'Siena, Italy', roles: ['Mini-symposium organiser'] },
+  { dates: '4–8 Sep', year: 2023, event: 'GRAPES Learning Week II: Industrial skills and advanced topics on ML', href: 'http://grapes-network.eu/event/learning-week-ii/', place: 'Institut de Matemàtiques, University of Barcelona, Spain' },
+  { dates: '3–5 Jul', year: 2023, event: 'SIAM Conference on Computational Geometric Design (GD23)', href: 'https://www.siam.org/conferences/cm/conference/gd23', place: 'Genoa, Italy', roles: ['Mini-symposium organiser'] },
+  { dates: '18–21 Jun', year: 2023, event: 'Eleventh International Conference on Isogeometric Analysis (IGA 2023)', href: 'https://iga2023.sciencesconf.org/', place: 'Lyon, France' },
+  { dates: '26 Feb – 3 Mar', year: 2023, event: 'SIAM Conference on Computational Science and Engineering (CSE23)', href: 'https://www.siam.org/conferences/cm/conference/cse23', place: 'Amsterdam, Netherlands', extra: { label: 'Abstract', href: 'https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=75663' } },
+  { dates: '14–17 Feb', year: 2023, event: 'GRAPES Software & Industrial Workshop II and ESR Days', href: 'http://grapes-network.eu/event/software-industrial-workshop-ii-and-esr-days/', place: 'Athens, Greece', roles: ['Organiser, ESR Days'] },
+  { dates: '5–9 Sep', year: 2022, event: 'INdAM Meeting: Approximation Theory and Numerical Analysis meet Algebra, Geometry, Topology', href: 'https://sites.google.com/view/splinescortona2022/', place: 'Cortona, Italy' },
+  { dates: '13–17 Jun', year: 2022, event: 'GRAPES Doctoral School II', href: 'http://grapes-network.eu/event/doctoral-school-ii/', place: 'Università della Svizzera italiana, Lugano, Switzerland' },
+  { dates: '5–9 Jun', year: 2022, event: '8th European Congress on Computational Methods in Applied Sciences and Engineering (ECCOMAS 2022)', href: 'https://www.eccomas2022.org/frontal/introduction.asp', place: 'Oslo, Norway' },
+  { dates: '6–8 Apr', year: 2022, event: 'Calcolo scientifico e modelli matematici: alla ricerca delle cose nascoste attraverso le cose manifeste', href: 'https://www1.mat.uniroma1.it/ricerca/convegni/2022/CS2022/info.html#program', place: 'CNR, Rome, Italy' },
+  { dates: '26–29 Sep', year: 2021, event: 'Virtual International Conference on Isogeometric Analysis (IGA 2021)', href: 'https://iga2021.sciencesconf.org/', place: 'Online' },
+  { dates: '6–10 Sep', year: 2021, event: 'GRAPES Learning Week I: Academic skills and advanced topics in CAD', href: 'http://grapes-network.eu/event/learning-week1/', place: 'Institut de Matemàtiques, University of Barcelona, Spain' },
+  { dates: '1–8 Feb', year: 2021, event: 'GRAPES Doctoral School I and Midterm Meeting', href: 'http://grapes-network.eu/event/doctoral-school-i-midterm-meeting/', place: 'Online' },
+  { dates: '5–6 Nov', year: 2020, event: 'GRAPES Kickoff Event', href: 'http://grapes-network.eu/event/kickoff-recruiting-event-rome/', place: 'Online' },
 ];
 
 export const awards = [
