@@ -204,8 +204,10 @@ export interface Meeting {
   extra?: { label: string; href: string };
 }
 
-// Complete list from the previous site's Scientific Meetings page. Roles come from the CV and old news items.
+// Complete list from the previous site's Scientific Meetings page, plus later events confirmed by the owner.
+// Roles come from the CV and old news items; events attended without a role get no tag.
 export const meetings: Meeting[] = [
+  { dates: '28 Sep – 2 Oct', year: 2025, event: 'Fourth International Conference on Subdivision, Geometric and Algebraic Methods, Isogeometric Analysis and Refinability in Italy (SMART 2025)', href: 'https://smart2025.unirc.it/', place: 'Reggio Calabria, Italy' },
   { dates: '23–27 Sep', year: 2024, event: 'CIME Summer School on High-Dimensional Approximation', href: 'https://www.mat.uniroma2.it/~speleers/cime2024/', place: 'Cetraro, Italy', role: 'CIME grant' },
   { dates: '16–20 Sep', year: 2024, event: 'Fourth Conference of Young Applied Mathematicians (YAMC24)', href: 'https://www.yamc.it/', place: 'Rome, Italy', role: 'Talk' },
   { dates: '8–12 Jul', year: 2024, event: 'Isogeometric Analysis: Theory, Applications, and New Trends', href: 'https://isoa.lakecomoschool.org/', place: 'Lake Como School of Advanced Studies, Como, Italy' },
