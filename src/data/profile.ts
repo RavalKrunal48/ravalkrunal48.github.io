@@ -46,7 +46,7 @@ const meschke = { name: 'Günther Meschke', href: 'https://www.sd.ruhr-uni-bochu
 // detailed CV only; the site lists organisation, role, place and dates.
 export const experience: Job[] = [
   {
-    period: 'Jan 2026 — Now',
+    period: 'Feb 2026 — Now',
     title: 'Algorithm Engineer',
     org: 'Hanomi AI',
     logo: 'hanomi',
@@ -54,7 +54,7 @@ export const experience: Job[] = [
     place: 'Bangalore, India',
   },
   {
-    period: 'Dec 2024 — Nov 2025',
+    period: 'Dec 2024 — Dec 2025',
     title: 'Postdoctoral Researcher',
     org: 'University of Florence',
     logo: 'unifi',
