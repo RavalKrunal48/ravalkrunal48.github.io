@@ -8,6 +8,7 @@ export default defineConfig({
   // Keep links to pages of the previous (Jekyll) site working
   redirects: {
     '/publications': '/#publications',
+    '/projects': '/#projects',
     '/cv': '/#experience',
     '/meetings': '/#talks',
     '/scientific meetings': '/#talks',

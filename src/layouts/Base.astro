@@ -1,9 +1,32 @@
 ---
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
 import { profile } from '../data/profile';
+import portrait from '../assets/krunal.jpg';
 
 interface Props { title?: string; description?: string }
-const { title = `${profile.name} — ${profile.role}`, description = profile.pitch } = Astro.props;
+const { title = `${profile.name} — ${profile.role}`, description = profile.seoDescription } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL((await getImage({ src: portrait, width: 800, format: 'jpg' })).src, Astro.site);
+const isHome = Astro.url.pathname === '/';
+
+// Structured data for search engines: who this site is about, and which profiles elsewhere are the same person
+const person = {
+  '@type': 'Person',
+  '@id': `${Astro.site}#person`,
+  name: profile.name,
+  url: String(Astro.site),
+  image: String(ogImage),
+  jobTitle: 'Algorithm Engineer',
+  description: profile.seoDescription,
+  alumniOf: profile.alumni.map((name) => ({ '@type': 'CollegeOrUniversity', name })),
+  knowsAbout: profile.knowsAbout,
+  sameAs: profile.socials.filter((s) => s.href.startsWith('https://')).map((s) => s.href),
+};
+const jsonLd = isHome
+  ? { '@context': 'https://schema.org', '@type': 'ProfilePage', url: String(canonical), mainEntity: person }
+  : { '@context': 'https://schema.org', ...person };
 ---
 <!doctype html>
 <html lang="en">
@@ -12,11 +35,18 @@ const { title = `${profile.name} — ${profile.role}`, description = profile.pit
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content={isHome ? 'profile' : 'article'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="google-site-verification" content="C4V-AMZMaY0bkaSb7vfB9yqJRZaPaaQOg3YbVwtEYwg" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
       try {
         // light by default, whatever the system setting; dark only if the visitor chose it with the toggle

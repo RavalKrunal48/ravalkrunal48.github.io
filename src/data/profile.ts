@@ -6,6 +6,11 @@ export const profile = {
   role: 'Algorithm Engineer · Computational geometry & simulation',
   pitch:
     'I turn spline mathematics, geometry processing and machine learning into tested software for CAD and simulation.',
+  // For search results and link previews (the meta description); names the person, unlike the pitch
+  seoDescription:
+    'Krunal Raval, algorithm engineer with a PhD in mathematics, builds spline, geometry-processing and machine-learning software for CAD and simulation.',
+  alumni: ['University of Rome Tor Vergata', 'Ruhr University Bochum', 'Gujarat Technological University'],
+  knowsAbout: ['Isogeometric analysis', 'Splines', 'LR B-splines', 'Tchebycheffian B-splines', 'Computational geometry', 'Geometry processing', 'Surface reconstruction', 'Finite element method', 'Machine learning'],
   location: 'Bangalore, India',
   email: 'ravalkrunal48@gmail.com',
   socials: [
