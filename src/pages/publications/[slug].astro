@@ -1,9 +1,12 @@
 ---
-// One page per published paper: details with small DOI / arXiv / PDF / BibTeX tabs, the abstract and the poster.
+// One page per published paper: details with small DOI / arXiv / PDF / BibTeX tabs, the abstract, the poster,
+// and side-by-side comparisons with standard methods from the paper's own figures (src/data/comparisons.ts).
 // The head carries Google Scholar (Highwire) tags and ScholarlyArticle data so search engines can match
 // searches for the paper's title to this page and its PDF.
 import Site from '../../layouts/Site.astro';
 import Poster from '../../components/Poster.astro';
+import Comparisons from '../../components/Comparisons.astro';
+import { comparisons } from '../../data/comparisons';
 import { designed } from '../../components/posters';
 import { posters } from '../../data/posters';
 import { profile } from '../../data/profile';
@@ -55,7 +58,7 @@ const jsonLd = {
 const sections = [
   { id: 'paper', label: 'Paper' },
   ...(p.abstract ? [{ id: 'abstract', label: 'Abstract' }] : []),
-  ...(Flow || tiles ? [{ id: 'picture', label: 'In one picture' }] : []),
+  ...(comparisons[p.key]?.length ? [{ id: 'comparison', label: 'Comparison' }] : []),
 ];
 ---
 <Site
@@ -108,12 +111,10 @@ const sections = [
     </section>
   )}
 
-  {(Flow || tiles) && (
-    <section id="picture">
-      <h2 class="sec">In one picture</h2>
-      {Flow ? <Flow /> : <div class="tiles"><Poster id={p.key} title={p.title} /></div>}
-    </section>
-  )}
+  {/* The poster on its own, straight after the abstract */}
+  {(Flow || tiles) && <div class="visual">{Flow ? <Flow /> : <div class="tiles"><Poster id={p.key} title={p.title} /></div>}</div>}
+
+  <Comparisons id={p.key} />
 </Site>
 
 <script>
@@ -159,6 +160,7 @@ const sections = [
   section + section { margin-top: 3.5rem; }
   .prose { max-width: 50rem; margin: 0; font-size: 1.04rem; }
   @media (max-width: 639.98px) { .prose { font-size: 1rem; } }
+  .visual { margin-top: 3rem; }
   .tiles { max-width: 36rem; }
 
   .cite { max-width: 50rem; margin: 1rem 0 0; }
