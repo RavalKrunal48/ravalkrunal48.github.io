@@ -1,5 +1,6 @@
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/inter/wght-italic.css';      /* true italics for journal names, not slanted roman */
+@import '@fontsource-variable/source-serif-4/opsz.css';   /* optical sizes: headings get the finer display cut */
 
 :root {
   --bg: #ffffff;
@@ -20,8 +21,10 @@
   --side-accent: #f2b27c;
   --serif: 'Source Serif 4 Variable', Georgia, serif;
   --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gutter: 1.25rem;        /* page side margin: phones, then tablets (below) */
   color-scheme: light;
 }
+@media (min-width: 640px) and (max-width: 1023.98px) { :root { --gutter: 2.5rem; } }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -69,17 +72,29 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   hyphens: none; /* soft hyphens only take effect inside justified prose */
+  text-wrap: pretty; /* no lonely last words */
 }
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
 a { color: inherit; text-decoration: none; }
 strong { color: var(--text); font-weight: 600; }
-p > a, .points a, .link { color: var(--text); border-bottom: 1px solid var(--line); transition: border-color .15s, color .15s; }
-p > a:hover, .points a:hover, .link:hover { color: var(--accent); border-color: var(--accent); }
+/* Text links: a fine underline that clears descenders and darkens on hover */
+p > a:not([class]), .link {
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+  text-underline-offset: .24em;
+  transition: color .15s, text-decoration-color .15s;
+}
+p > a:not([class]):hover, .link:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-h1, h2, h3 { color: var(--text); margin: 0; }
+h1, h2, h3 { color: var(--text); margin: 0; text-wrap: balance; }
+.nb { white-space: nowrap; } /* keeps terms such as "LR B-splines" on one line */
 
 .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
 .tag { font-size: .75rem; font-weight: 500; color: var(--accent); background: var(--accent-soft); padding: .15rem .6rem; border-radius: 999px; line-height: 1.6; }
@@ -88,22 +103,27 @@ h1, h2, h3 { color: var(--text); margin: 0; }
 .skip:focus { left: 1rem; }
 
 /* Justified prose: even right edge, with hyphenation so narrow columns don't open wide gaps */
-.prose, #about p, .points li, .sum, .lead, details p, .pitch, .wrap section p, .wrap .dek, figcaption {
+.prose, #about p, .sum, .lead, details p, figcaption {
   text-align: justify;
   hyphens: manual;
   -webkit-hyphens: manual;
+  text-wrap: wrap; /* 'pretty' re-breaks the last lines for ragged text and loosens justified ones */
 }
 
 /* ---- Shared content typography (main page and case studies) ---- */
 main section { margin-bottom: 7.5rem; }
-@media (max-width: 1023.98px) { main section { margin-bottom: 5rem; padding-top: 2rem; } }
+main section:last-of-type { margin-bottom: 5.5rem; }
+@media (max-width: 1023.98px) {
+  main section { margin-bottom: 5rem; padding-top: 2rem; }
+  main section:last-of-type { margin-bottom: 4rem; }
+}
 .sec {
   display: flex; align-items: center; gap: 1.5rem;
-  font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 2.85rem); font-weight: 600; letter-spacing: -0.015em;
+  font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 2.85rem); font-weight: 600; letter-spacing: -0.012em;
   line-height: 1.1; color: var(--text); margin-bottom: 2.25rem;
 }
 .sec::after { content: ''; flex: 1; height: 1px; margin-top: .35em; background: var(--line); }
-.sub { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; color: var(--text); margin: 4rem 0 1.5rem; }
+.sub { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; line-height: 1.25; color: var(--text); margin: 4rem 0 1.5rem; }
 .sub.first { margin-top: 0; }
 .k { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: .4rem; }
 .lead { font-size: 1.3rem; line-height: 1.6; color: var(--text); max-width: 50rem; }
