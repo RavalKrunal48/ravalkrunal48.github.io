@@ -1,0 +1,111 @@
+---
+// Poster for Raval, Manni, Speleers, "Adaptive isogeometric analysis based on locally refined Tchebycheffian
+// B-splines" (CMAME 2024). One picture, read left to right, built from the paper's case study 1 (Poisson problem
+// with a sharp layer along an arc): the start mesh M0 with the layer, the LR-meshes M2 and M4 (Fig. 12), and the
+// solution (Fig. 13) with the errors of Table 3. Meshes and solution come from the paper's
+// figures (scripts/posters/raval2024_figures.py). Two compositions: landscape, and portrait for narrow screens.
+import { getImage } from 'astro:assets';
+import meshes from '../../assets/posters/raval2024tchebycheffianLR/meshes.json';
+import solution from '../../assets/posters/raval2024tchebycheffianLR/solution.png';
+
+const sol = await getImage({ src: solution, width: 640, format: 'webp' });
+const ratio = solution.height / solution.width;
+const f1 = (v: number) => +v.toFixed(1);
+const N = meshes.N;
+
+// An LR-mesh as one path, drawn in a square of side s with its top-left corner at (x0, y0)
+type Seg = [string, number, number, number];
+const meshPath = (segs: Seg[], x0: number, y0: number, s: number) => segs.map(([o, k, a, b]) => o === 'v'
+  ? `M${f1(x0 + (s * k) / N)} ${f1(y0 + s * (1 - a / N))}V${f1(y0 + s * (1 - b / N))}`
+  : `M${f1(x0 + (s * a) / N)} ${f1(y0 + s * (1 - k / N))}H${f1(x0 + (s * b) / N)}`).join('');
+
+// Region A: the start mesh M0 in the square (ax, ay, as) and the layer
+const ax = 30, ay = 64, as = 200;
+const toA = (u: number, v: number) => [f1(ax + as * u), f1(ay + as * (1 - v))];
+// the layer: (x1 - 1.25)^2 + (x2 + 0.25)^2 = (pi/3)^2, inside the unit square for angles 103.81°..166.19°
+const R = Math.PI / 3;
+const arc = 'M' + Array.from({ length: 61 }, (_, i) => {
+  const phi = ((103.81 + (i / 60) * (166.19 - 103.81)) * Math.PI) / 180;
+  return toA(1.25 + R * Math.cos(phi), -0.25 + R * Math.sin(phi)).join(' ');
+}).join('L');
+
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 9) => {
+  const L = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / L, dy = (y2 - y1) / L, w = s * 0.4;
+  return {
+    line: `M${x1} ${y1}L${f1(x2 - dx * s * 0.8)} ${f1(y2 - dy * s * 0.8)}`,
+    head: `M${x2} ${y2}L${f1(x2 - dx * s - dy * w)} ${f1(y2 - dy * s + dx * w)}L${f1(x2 - dx * s * 0.72)} ${f1(y2 - dy * s * 0.72)}L${f1(x2 - dx * s + dy * w)} ${f1(y2 - dy * s - dx * w)}Z`,
+  };
+};
+
+const bs = 150;   // side of the M2 and M4 squares
+const layouts = [
+  {
+    cls: 'wide', vb: '0 0 1000 384', a: 'translate(0 0)', b: 'translate(300 0)', c: 'translate(690 0)',
+    arrows: [arrow(244, 164, 296, 164), arrow(466, 159, 491, 159), arrow(652, 164, 704, 164)],
+    cap: { a: 372, b: 372, c: 372 },
+  },
+  {
+    cls: 'tall', vb: '0 0 400 890', a: 'translate(70 -30)', b: 'translate(20 250)', c: 'translate(45 516)',
+    arrows: [arrow(200, 276, 200, 310), arrow(186, 409, 211, 409), arrow(200, 522, 200, 556)],
+    cap: { a: 292, b: 258, c: 362 },
+  },
+];
+const summary = 'Poster. Left: a sharp layer along an arc on an 8 by 8 start mesh, with Tchebycheffian B-splines built from 1, e to the 10x and e to the minus 10x. Middle: after 2 and 4 rounds the LR-mesh is refined only along the layer, with 604 and 2,538 functions. Right: the solution on the final mesh with 5,101 functions, error 1.2 times 10 to the minus 3, and on the start mesh an error 5 times smaller than with polynomial B-splines.';
+---
+<figure class="poster">
+  {layouts.map((L) => (
+    <svg class={L.cls} viewBox={L.vb} role="img" aria-label={summary}>
+      {L.arrows.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+      <g transform={L.a}>
+        <text class="t c" x={ax} y="50">1, e<tspan class="i" dy="-6" font-size="10.5">10x</tspan><tspan dy="6">, e</tspan><tspan class="i" dy="-6" font-size="10.5">−10x</tspan></text>
+        <path class="mesh" d={meshPath(meshes.M0 as Seg[], ax, ay, as)} />
+        <path class="layer" d={arc} />
+        <text class="t c halo" x="40" y="132">sharp layer</text>
+        <text class="t cap" x="130" y={L.cap.a} text-anchor="middle">sharp layer on an 8 × 8 start mesh</text>
+      </g>
+
+      <g transform={L.b}>
+        <text class="t sm m" x="10" y="70">2 rounds · 604 functions</text>
+        <path class="mesh" d={meshPath(meshes.M2 as Seg[], 10, 84, bs)} />
+        <text class="t sm m" x="195" y="70">4 rounds · 2,538 functions</text>
+        <path class="mesh" d={meshPath(meshes.M4 as Seg[], 195, 84, bs)} />
+        <text class="t cap" x="178" y={L.cap.b} text-anchor="middle">refine only the TB-splines touching the layer</text>
+      </g>
+
+      <g transform={L.c}>
+        <image href={sol.src} x="20" y="50" width="270" height={f1(270 * ratio)} />
+        <text class="t" x="20" y="290">error 1.2 × 10<tspan dy="-6" font-size="10.5">−3</tspan><tspan class="m" dy="6"> with 5,101 functions</tspan></text>
+        <text class="t sm m" x="20" y="310">on the start mesh, 5× smaller error</text>
+        <text class="t sm m" x="20" y="327">than polynomial B-splines</text>
+        <text class="t cap" x="155" y={L.cap.c} text-anchor="middle">solution on the final mesh</text>
+      </g>
+    </svg>
+  ))}
+  <figcaption>Case study 1 of the paper: a Poisson problem with a sharp internal layer, bi-quadratic Tchebycheffian B-splines with e<sup>±10x</sup>. Meshes, solution and errors are the paper's (Figs. 12–13, Table 3). The paper also treats reaction–diffusion and Péclet-10<sup>4</sup> advection, where LR Tchebycheffian B-splines match a tensor mesh with about 2.5 × fewer unknowns, without stabilization.</figcaption>
+</figure>
+
+<style>
+  .poster { container-type: inline-size; margin: 1.6rem 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  @container (max-width: 739.98px) {
+    .wide { display: none; }
+    .tall { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  figcaption { margin: .9rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--faint); }
+
+  .t { font-family: var(--sans); font-size: 14.5px; font-weight: 500; fill: var(--text); }
+  .sm { font-size: 12.5px; }
+  .cap { font-size: 14px; font-weight: 450; fill: var(--muted); }
+  .i { font-style: italic; }
+  .m { fill: var(--muted); }
+  .p { fill: var(--accent); }
+  .c { fill: var(--accent2); }
+  .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+
+  .mesh { fill: none; stroke: var(--muted); stroke-width: .7; }
+  .layer { fill: none; stroke: var(--accent2); stroke-width: 2.6; stroke-linecap: round; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .arrow-head { fill: var(--muted); }
+</style>

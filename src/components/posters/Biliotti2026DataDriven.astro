@@ -1,0 +1,180 @@
+---
+// Poster for Biliotti, Bracco, Giannelli, Raval, "A data-driven anisotropic refinement strategy for LR B-spline
+// surface approximation of 3D scattered point clouds" (Computer-Aided Design 199, 2026; CC BY 4.0).
+// One picture, read left to right: input points, the paper's neural network in the compact point-cloud notation (a table
+// with one row per point holding its 46 features from the 16-, 32-, 64- and 128-point neighbourhoods, Eq. (2); the shared
+// MLP applied to every row; one probability u per point, the highest marked red; full architecture in Fig. 3), the detected
+// feature points, the LR mesh refined at them, and the fitted surface. Two of the paper's examples share the
+// network: the wind turbine (Section 5.3.3, Figs. 15 and 18) and the human head (Section 5.1.2, Figs. 8 and 9,
+// Table 1). Pictures come from the paper (scripts/posters/biliotti2026_figures.py).
+// The turbine's input picture (a 3D point cloud) is not in the paper; its slot is left empty for now (TURBINE_INPUT).
+import { getImage } from 'astro:assets';
+import tFeatures from '../../assets/posters/biliotti2026datadriven/turbine-features.png';
+import tMesh from '../../assets/posters/biliotti2026datadriven/turbine-mesh.png';
+import tSurface from '../../assets/posters/biliotti2026datadriven/turbine-surface.png';
+import fPoints from '../../assets/posters/biliotti2026datadriven/face-points.png';
+import fFeatures from '../../assets/posters/biliotti2026datadriven/face-features.png';
+import fMesh from '../../assets/posters/biliotti2026datadriven/face-mesh.png';
+import fSurface from '../../assets/posters/biliotti2026datadriven/face-surface.png';
+
+const web = async (src: ImageMetadata, width: number) => ({ src: (await getImage({ src, width, format: 'webp' })).src, ratio: src.height / src.width });
+const img = {
+  tFeatures: await web(tFeatures, 400), tMesh: await web(tMesh, 400), tSurface: await web(tSurface, 600),
+  fPoints: await web(fPoints, 300), fFeatures: await web(fFeatures, 400), fMesh: await web(fMesh, 400), fSurface: await web(fSurface, 300),
+};
+const f1 = (v: number) => +v.toFixed(1);
+const fit = (im: { ratio: number }, [x, y, w, h]: number[]) => {
+  const W = Math.min(w, h / im.ratio), H = W * im.ratio;
+  return { x: f1(x + (w - W) / 2), y: f1(y + (h - H) / 2), width: f1(W), height: f1(H) };
+};
+const head = (x2: number, y2: number, dx: number, dy: number, s: number) => {
+  const w = s * 0.42;
+  return `M${f1(x2)} ${f1(y2)}L${f1(x2 - dx * s - dy * w)} ${f1(y2 - dy * s + dx * w)}L${f1(x2 - dx * s + dy * w)} ${f1(y2 - dy * s - dx * w)}Z`;
+};
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 8) => {
+  const L = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / L, dy = (y2 - y1) / L;
+  return { line: `M${x1} ${y1}L${f1(x2 - dx * s * 0.8)} ${f1(y2 - dy * s * 0.8)}`, head: head(x2, y2, dx, dy, s) };
+};
+
+// The network in compact form: rows = points. Each row holds the point's features from its four neighbourhoods
+// (12, 12, 12 and 10 values, Eq. (2) of the paper); the shared MLP maps every row to one probability u; the rows with
+// the highest u (red) become the feature points. About 160 x 80 units, scaled by s around (cx, cy).
+const tensorNet = (cx: number, cy: number, s: number) => {
+  const rows = 8, rh = 7, gap = 3, H = rows * rh + (rows - 1) * gap;
+  const X = (x: number) => f1(cx + s * (x - 80)), Y = (y: number) => f1(cy + s * (y - H / 2));
+  const widths = [12, 12, 12, 10].map((d) => d * 1.15);
+  const cells: { x: number; y: number; w: number; h: number; k: number }[] = [];
+  for (let r = 0; r < rows; r++) {
+    let x = 0;
+    widths.forEach((w, k) => { cells.push({ x: X(x), y: Y(r * (rh + gap)), w: f1(s * w), h: f1(s * rh), k }); x += w + 1.2; });
+  }
+  const inW = widths.reduce((a, b) => a + b, 0) + 3 * 1.2;            // about 56.5
+  const tx0 = inW + 12, tx1 = tx0 + 58, mid = H / 2;
+  const trap = `M${X(tx0)} ${Y(0)}L${X(tx1)} ${Y(mid - 9)}L${X(tx1)} ${Y(mid + 9)}L${X(tx0)} ${Y(H)}Z`;
+  const ox = tx1 + 12, red = new Set([2, 6]);
+  const out = Array.from({ length: rows }, (_, r) => ({ x: X(ox), y: Y(r * (rh + gap)), w: f1(s * 8), h: f1(s * rh), red: red.has(r) }));
+  const a1 = arrow(X(inW + 2), Y(mid), X(tx0 - 1.5), Y(mid), 4.5 * s), a2 = arrow(X(tx1 + 1.5), Y(mid), X(ox - 2), Y(mid), 4.5 * s);
+  return { cells, trap, out, arrows: [a1, a2], label: { x: X((tx0 + tx1) / 2 - 4), y: Y(mid) }, u: { x: f1(X(ox) + s * 4), y: f1(Y(0) - 6) }, s };
+};
+
+const wide = {
+  vb: '0 0 1000 466',
+  titles: [{ x: 22, y: 44, t: 'wind-turbine blade' }, { x: 22, y: 250, t: 'human head' }],
+  sub: [] as { x: number; y: number; t: string }[],
+  frames: [[430, 58, 128, 128], [430, 263, 128, 128]],
+  pics: [
+    { im: img.fPoints, box: [22, 265, 120, 120], ink: true },
+    { im: img.tFeatures, box: [430, 58, 128, 128], ink: true }, { im: img.fFeatures, box: [430, 263, 128, 128], ink: true },
+    { im: img.tMesh, box: [590, 58, 128, 128], ink: true }, { im: img.fMesh, box: [590, 263, 128, 128], ink: true },
+    { im: img.tSurface, box: [750, 44, 240, 150], ink: false }, { im: img.fSurface, box: [750, 255, 240, 138], ink: false },
+  ],
+  notes: [
+    { x: 22, y: 196, t: '9,384 points' }, { x: 430, y: 202, t: 'top 3.3 % of points' }, { x: 590, y: 202, t: '29,694 functions' },
+    { x: 22, y: 401, t: '1,037 points' }, { x: 430, y: 407, t: '103 feature points:' }, { x: 430, y: 421, t: 'eyes, nose, mouth' }, { x: 590, y: 407, t: '6,991 functions' },
+  ],
+  stats: [
+    { x: 750, y: 212, lines: ['17 % fewer functions than THB-splines,', '25 % fewer than isotropic LR B-splines'] },
+    { x: 750, y: 412, lines: ['fitted once: 2.6 s in total;', 'error-based: 14,432 functions, 5.0 s'] },
+  ],
+  net: tensorNet(292, 226, 1.45),
+  netText: [{ y: 134, t: 'each row is a point: 46 features from' }, { y: 148, t: 'its 16, 32, 64, 128 nearest neighbours' }, { y: 306, t: 'the same network for every point' }],
+  netU: 320, netX: 290,
+  arrows: [arrow(148, 120, 172, 192), arrow(148, 325, 172, 252), arrow(394, 212, 424, 128), arrow(394, 232, 424, 320),
+    arrow(564, 122, 584, 122), arrow(724, 122, 744, 122), arrow(564, 327, 584, 327), arrow(724, 327, 744, 327)],
+  caps: [{ x: 82, y: 452, t: 'input points' }, { x: 290, y: 452, t: 'neural network' }, { x: 494, y: 452, t: 'feature points' }, { x: 654, y: 452, t: 'LR mesh' }, { x: 870, y: 452, t: 'fitted surface' }],
+};
+const T = 150;
+const tall = {
+  vb: '0 0 400 1004',
+  titles: [{ x: 25, y: 18, t: 'wind-turbine blade' }, { x: 215, y: 18, t: 'human head' }],
+  sub: [{ x: 25, y: 33, t: '9,384 points' }, { x: 215, y: 33, t: '1,037 points' }],
+  frames: [[25, 432, T, T], [215, 432, T, T]],
+  pics: [
+    { im: img.fPoints, box: [215, 42, T, T], ink: true },
+    { im: img.tFeatures, box: [25, 432, T, T], ink: true }, { im: img.fFeatures, box: [215, 432, T, T], ink: true },
+    { im: img.tMesh, box: [25, 632, T, T], ink: true }, { im: img.fMesh, box: [215, 632, T, T], ink: true },
+    { im: img.tSurface, box: [15, 836, 172, 112], ink: false }, { im: img.fSurface, box: [215, 830, T, 124], ink: false },
+  ],
+  notes: [
+    { x: 25, y: 596, t: 'top 3.3 % of points' }, { x: 215, y: 596, t: '103 points: eyes, nose, mouth' },
+    { x: 25, y: 796, t: '29,694 functions' }, { x: 215, y: 796, t: '6,991 functions' },
+  ],
+  stats: [
+    { x: 25, y: 970, lines: ['17 % fewer functions than THB,', '25 % fewer than isotropic LR'] },
+    { x: 215, y: 970, lines: ['fitted once, 2.6 s in total;', 'error-based: 14,432 functions,', '5.0 s'] },
+  ],
+  net: tensorNet(200, 290, 1.45),
+  netText: [{ y: 362, t: 'each row is a point: 46 features from its 16, 32, 64, 128 nearest' }, { y: 376, t: 'neighbours; the same network for every point' }],
+  netU: 390, netX: 200,
+  arrows: [arrow(100, 198, 186, 232), arrow(290, 198, 214, 232), arrow(118, 400, 100, 428), arrow(282, 400, 290, 428),
+    arrow(100, 604, 100, 626), arrow(290, 604, 290, 626), arrow(100, 804, 100, 828), arrow(290, 804, 290, 824)],
+  caps: [{ x: 200, y: 422, t: 'feature points' }, { x: 200, y: 620, t: 'refined LR mesh' }, { x: 200, y: 820, t: 'fitted surface' }],
+};
+const layouts = [{ cls: 'wide', L: wide }, { cls: 'tall', L: tall }];
+const summary = 'Poster. Two examples from the paper pass through the same neural network. For each point, covariance features of its 16, 32, 64 and 128 nearest neighbours feed a multi-layer perceptron, which outputs the probability u that the point lies on a feature. Wind-turbine blade, 9,384 points: the top 3.3 percent form a U-shaped set of feature points; the LR mesh refined at them has 29,694 functions, 17 percent fewer than THB-splines and 25 percent fewer than isotropic LR B-splines, and gives the fitted blade surface. Human head, 1,037 points: 103 feature points at the eyes, nose and mouth; the refined mesh has 6,991 functions and the surface is fitted once in 2.6 seconds, against 14,432 functions and 5.0 seconds for error-based refinement.';
+---
+<figure class="poster">
+  {layouts.map(({ cls, L }) => (
+    <svg class={cls} viewBox={L.vb} role="img" aria-label={summary}>
+      {L.arrows.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+      {L.titles.map((t) => <text class="t" x={t.x} y={t.y}>{t.t}</text>)}
+      {L.sub.map((t) => <text class="t sm m" x={t.x} y={t.y}>{t.t}</text>)}
+      {L.pics.map((p) => <image class:list={[{ ink: p.ink }]} href={p.im.src} {...fit(p.im, p.box)} />)}
+      {L.frames.map(([x, y, w, h]) => <rect class="frame" x={x} y={y} width={w} height={h} />)}
+      {L.notes.map((n) => <text class="t sm m" x={n.x} y={n.y}>{n.t}</text>)}
+      {L.stats.map((s) => s.lines.map((l, i) => <text class="t sm" x={s.x} y={s.y + 15 * i}>{l}</text>))}
+
+      <g>
+        {L.net.cells.map((c) => <rect class={`cell k${c.k}`} x={c.x} y={c.y} width={c.w} height={c.h} rx="1" />)}
+        <path class="mlp" d={L.net.trap} />
+        <text class="t sm mlpt" x={L.net.label.x} y={f1(L.net.label.y - 2)} text-anchor="middle">shared</text>
+        <text class="t sm mlpt" x={L.net.label.x} y={f1(L.net.label.y + 12)} text-anchor="middle">MLP</text>
+        {L.net.out.map((o) => <rect class:list={['ucell', { hit: o.red }]} x={o.x} y={o.y} width={o.w} height={o.h} rx="1" />)}
+        <text class="t sm c i" x={L.net.u.x} y={L.net.u.y} text-anchor="middle">u</text>
+        {L.net.arrows.map((a) => (<><path class="arrow thin" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+      </g>
+      {L.netText.map((n) => <text class="t sm m" x={L.netX} y={n.y} text-anchor="middle">{n.t}</text>)}
+      <text class="t sm m" x={L.netX} y={L.netU} text-anchor="middle"><tspan class="c i">u</tspan> = probability of a feature; highest <tspan class="hitt">in red</tspan></text>
+      {L.caps.map((c) => <text class="t cap" x={c.x} y={c.y} text-anchor="middle">{c.t}</text>)}
+    </svg>
+  ))}
+  <figcaption>Wind turbine (Section 5.3.3) and human head (Section 5.1.2) of the paper. Feature points, meshes, surfaces and numbers are the paper's (Figs. 8, 9, 15 and 18; Tables 1 and 3), and the network is shown in compact form (its full architecture is the paper's Fig. 3). The network was trained on 190 point clouds from the Fit4CAD dataset (tables, chairs, screws and mechanical parts).</figcaption>
+</figure>
+
+<style>
+  .poster { container-type: inline-size; margin: 1.6rem 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  @container (max-width: 739.98px) {
+    .wide { display: none; }
+    .tall { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  figcaption { margin: .9rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--faint); }
+
+  .t { font-family: var(--sans); font-size: 14.5px; font-weight: 500; fill: var(--text); }
+  .sm { font-size: 12px; }
+  .cap { font-size: 14px; font-weight: 450; fill: var(--muted); }
+  .i { font-style: italic; }
+  .m { fill: var(--muted); }
+  .c { fill: var(--accent2); }
+  .frame { fill: none; stroke: var(--faint); stroke-width: .8; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  .arrow-head { fill: var(--muted); }
+
+  /* the network, compact: feature table, shared MLP, probability column */
+  .cell { stroke: none; }
+  .k0 { fill: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+  .k1 { fill: color-mix(in srgb, var(--accent) 42%, var(--bg)); }
+  .k2 { fill: color-mix(in srgb, var(--accent) 64%, var(--bg)); }
+  .k3 { fill: color-mix(in srgb, var(--accent) 88%, var(--bg)); }
+  .mlp { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
+  .mlpt { fill: var(--accent); font-weight: 600; font-size: 11px; }
+  .ucell { fill: color-mix(in srgb, var(--faint) 30%, var(--bg)); }
+  .ucell.hit { fill: #d0312d; }
+  .hitt { fill: #d0312d; }
+  .arrow.thin { stroke-width: 1.1; }
+
+  /* pictures drawn on white in the paper (dots, meshes) are inverted in dark mode, keeping their hues */
+  :global(:root[data-theme='dark']) .ink { filter: invert(1) hue-rotate(180deg); }
+  :global(:root[data-theme='dark']) .ucell.hit, :global(:root[data-theme='dark']) .hitt { fill: #ff6f63; }
+</style>

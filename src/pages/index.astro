@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import People from '../components/People.astro';
 import Poster from '../components/Poster.astro';
 import { posters } from '../data/posters';
+import { designed } from '../components/posters';
 import { about, experience, education, skills, projects, meetings, awards, profile } from '../data/profile';
 import { parseBib } from '../lib/bibtex';
 import { Image } from 'astro:assets';
@@ -106,11 +107,14 @@ const sections = [
       <section id="publications">
         <h2 class="sec">Publications</h2>
         <ol class="pubs">
-          {published.map((p) => (
-            <li class:list={['pub', { 'has-poster': !!posters[p.key] }]}>
-              {posters[p.key] ? <Poster id={p.key} title={p.title} /> : <p class="when">{p.year}</p>}
+          {published.map((p) => {
+            const Flow = designed[p.key];
+            const tiles = !Flow && !!posters[p.key];
+            return (
+            <li class:list={['pub', { 'has-poster': tiles, 'has-flow': !!Flow }]}>
+              {tiles ? <Poster id={p.key} title={p.title} /> : !Flow && <p class="when">{p.year}</p>}
               <div>
-                {posters[p.key] && <p class="when kicker">{p.year} · {p.type === 'phdthesis' ? 'PhD thesis' : 'Journal article'}</p>}
+                {(tiles || Flow) && <p class="when kicker">{p.year} · {p.type === 'phdthesis' ? 'PhD thesis' : 'Journal article'}</p>}
                 <h3><a class="title" href={paperLink(p)} target="_blank" rel="noopener noreferrer" set:html={keep(esc(p.title))} /></h3>
                 <p class="authors">
                   {p.authors.map((a, i) => (
@@ -130,8 +134,10 @@ const sections = [
                   </details>
                 )}
               </div>
+              {Flow && <Flow />}
             </li>
-          ))}
+            );
+          })}
         </ol>
         <h3 class="sub">In preparation</h3>
         <ul class="drafts">
@@ -261,6 +267,7 @@ const sections = [
   .pub:first-child { border-top: 0; padding-top: 0; }
   .pub > div { max-width: 52rem; }
   .pub.has-poster { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .pub.has-flow { display: block; }
   .pub .when.kicker { font-family: var(--sans); font-size: .85rem; line-height: 1.4; margin-bottom: .4rem; }
   @media (max-width: 1279.98px) { .pub.has-poster { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.5rem; } }
   @media (max-width: 899.98px) { .pub.has-poster { grid-template-columns: 1fr; } .pub.has-poster > div { order: -1; } }

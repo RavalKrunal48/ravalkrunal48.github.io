@@ -2,16 +2,13 @@
 // Usage: node scripts/build-posters.cjs <dir-with-source-pngs> src/assets/posters
 // Source PNGs were rendered from the paper figures with `pdftoppm -png -r 200`:
 //   ~/Desktop/GIF/*.pdf                       (LR-TB figures: lrtb_basis, struct1/3, adapt2/3, react_surf)
-//   frames of 'tb-spline in iga long.gif'     (tb_poly = frame 0, tb_cheb = 2, tb_sol1 = 5, tb_sol2 = 9)
+//   frames of 'tb-spline in iga long.gif'     (tb_cheb = frame 2; the 2023 paper now has a designed poster)
 //   ~/Papers/msLRfaultdetection/images/...    (cad_pcd, cad_faults, cad_mesh, cad_surf: facade example)
 const sharp = require('sharp');
 const fs = require('fs'), path = require('path');
 const [src, out] = process.argv.slice(2);
 const W = 720, H = 540; // 4:3 tiles
 const sets = {
-  'biliotti2026datadriven': ['cad_pcd', 'cad_faults', 'cad_mesh', 'cad_surf'],
-  'raval2024tchebycheffianLR': ['lrtb_basis', 'struct3', 'adapt3', 'react_surf'],
-  'raval2023tchebycheffian': ['tb_poly', 'tb_cheb', 'tb_sol1', 'tb_sol2'],
   'ravaldissertation': ['tb_cheb', 'lrtb_basis6', 'struct1', 'adapt2'],
 };
 (async () => {

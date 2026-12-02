@@ -1,0 +1,143 @@
+---
+// Poster for Raval, Manni, Speleers, "Tchebycheffian B-splines in isogeometric Galerkin methods" (CMAME 2023).
+// One picture, read left to right: the problem (the paper's case study 4), the Tchebycheffian B-spline basis
+// it calls for, and the solution with and without the exponential pieces. The solutions are recomputed with
+// scripts/posters/raval2023_case4.py and coloured with the paper's colormap (parula).
+// The same drawing comes in two compositions: landscape, and portrait for narrow screens.
+import { getImage } from 'astro:assets';
+import basis from '../../assets/posters/raval2023tchebycheffian/basis.json';
+import solCosSin from '../../assets/posters/raval2023tchebycheffian/solution-cos-sin.png';
+import solExp from '../../assets/posters/raval2023tchebycheffian/solution-exp3.png';
+
+const imgCosSin = await getImage({ src: solCosSin, width: 600, format: 'webp' });
+const imgExp = await getImage({ src: solExp, width: 600, format: 'webp' });
+const ratio = solExp.height / solExp.width;
+
+const f1 = (v: number) => +v.toFixed(1);
+const rad = (d: number) => (d * Math.PI) / 180;
+
+// The quarter ring (r = 1, R = 2), mirrored so that the flow leaves on the right, towards the next picture.
+// Angles are measured as usual (counter-clockwise from +x); the flow runs clockwise from 180° to 90°.
+const O = { x: 262, y: 316 }, k = 98;
+const P = (rho: number, deg: number) => [f1(O.x + rho * k * Math.cos(rad(deg))), f1(O.y - rho * k * Math.sin(rad(deg)))];
+const pt = (rho: number, deg: number) => P(rho, deg).join(' ');
+const ring = `M${pt(2, 180)}A${2 * k} ${2 * k} 0 0 1 ${pt(2, 90)}L${pt(1, 90)}A${k} ${k} 0 0 0 ${pt(1, 180)}Z`;
+const stream = (rho: number) => `M${pt(rho, 172)}A${f1(rho * k)} ${f1(rho * k)} 0 0 1 ${pt(rho, 100)}`;
+const streamHead = (rho: number, deg = 96.5, s = 7.5) => {   // filled head; direction of travel (sin, cos) on screen
+  const [x, y] = P(rho, deg), dx = Math.sin(rad(deg)), dy = Math.cos(rad(deg)), w = s * 0.42;
+  return `M${x} ${y}L${f1(x - dx * s - dy * w)} ${f1(y - dy * s + dx * w)}L${f1(x - dx * s + dy * w)} ${f1(y - dy * s - dx * w)}Z`;
+};
+const streams = [1.25, 1.5, 1.75];
+const ticks = Array.from({ length: basis.knots + 1 }, (_, i) => f1((i * basis.width) / basis.knots));
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 9) => {
+  const L = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / L, dy = (y2 - y1) / L, w = s * 0.4;
+  return {
+    line: `M${x1} ${y1}L${f1(x2 - dx * s * 0.8)} ${f1(y2 - dy * s * 0.8)}`,
+    head: `M${x2} ${y2}L${f1(x2 - dx * s - dy * w)} ${f1(y2 - dy * s + dx * w)}L${f1(x2 - dx * s * 0.72)} ${f1(y2 - dy * s * 0.72)}L${f1(x2 - dx * s + dy * w)} ${f1(y2 - dy * s - dx * w)}Z`,
+  };
+};
+
+// The two solutions: stacked in landscape, side by side in portrait
+const wideW = 200, tallW = 188;
+const layouts = [
+  {
+    cls: 'wide', vb: '0 0 1000 384', a: 'translate(0 0)', b: 'translate(350 0)', c: 'translate(700 0)', capY: 372, long: true,
+    arrows: [arrow(292, 190, 342, 190), arrow(664, 186, 732, 186)],
+    sols: [
+      { img: imgCosSin, x: 47, y: 26, w: wideW, lx: 47, ly: 18 },
+      { img: imgExp, x: 47, y: 200, w: wideW, lx: 47, ly: 192 },
+    ],
+    capC: { x: 150, y: 372 },
+  },
+  {
+    cls: 'tall', vb: '0 0 400 862', a: 'translate(38 -80)', b: 'translate(50 250)', c: 'translate(0 664)', capY: 350, long: false,
+    arrows: [arrow(200, 284, 200, 322), arrow(200, 614, 200, 652)],
+    sols: [
+      { img: imgCosSin, x: 6, y: 26, w: tallW, lx: 6, ly: 16 },
+      { img: imgExp, x: 206, y: 26, w: tallW, lx: 206, ly: 16 },
+    ],
+    capC: { x: 200, y: 188 },
+  },
+];
+const summary = 'Poster. Left: a fast swirling flow round a quarter ring forms a thin layer at its exit wall; the circular walls call for cos and sin, the flow for exponentials. Middle: the Tchebycheffian B-splines along the flow, which mix these pieces; the steep exponential ones crowd against the exit. Right: the solution on the same 6 by 6 mesh, wiggling with cos and sin only and smooth with the exponentials.';
+---
+<figure class="poster">
+  {layouts.map((L) => (
+    <svg class={L.cls} viewBox={L.vb} role="img" aria-label={summary}>
+      {L.arrows.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+      <g transform={L.a}>
+        <path class="ring" d={ring} />
+        {streams.map((r) => (<><path class="stream" d={stream(r)} /><path class="stream-head" d={streamHead(r)} /></>))}
+        <path class="exit" d={`M${pt(1, 90)}L${pt(2, 90)}`} />
+        <text class="t c" x="262" y="104" text-anchor="middle">thin layer</text>
+        <text class="t p" x="100" y="178" text-anchor="end">cos, sin</text>
+        <text class="t sm m" x="100" y="195" text-anchor="end">circular walls</text>
+        <text class="t c" x="198" y="291">e<tspan class="i" dy="-6" font-size="10.5">αt</tspan></text>
+        <text class="t sm m" x="198" y="308">fast flow</text>
+        <text class="t cap" x="150" y={L.capY} text-anchor="middle">fast swirling flow, Péclet 100</text>
+      </g>
+
+      <g transform={L.b}>
+        <text class="t" x="5" y="88">
+          <tspan class="ink">1, </tspan><tspan class="ink i">t</tspan><tspan class="ink">, </tspan>
+          {[1, 2, 3].map((n) => (
+            <><tspan class="c">e</tspan><tspan class="c i" dy="-6" font-size="10.5">α</tspan><tspan class="c" dy="2.5" font-size="8">{n}</tspan><tspan class="c i" dy="-2.5" font-size="10.5">t</tspan><tspan class="ink" dy="6">, </tspan></>
+          ))}
+        </text>
+        <text class="t p" x="5" y="108">cos(π<tspan class="i">t</tspan>/2), sin(π<tspan class="i">t</tspan>/2)</text>
+        <g transform="translate(5 124)">
+          <line class="axis" x1="0" y1={basis.height} x2={basis.width} y2={basis.height} />
+          {ticks.map((x) => <line class="axis" x1={x} y1={basis.height} x2={x} y2={basis.height + 4} />)}
+          {basis.paths.map((d, i) => <path class:list={['fn', { steep: i >= basis.steep }]} d={d} />)}
+        </g>
+        <text class="t sm m" x="5" y="312">along the flow, <tspan class="i">t</tspan></text>
+        <text class="t sm c" x="295" y="312" text-anchor="end">exit</text>
+        <text class="t cap" x="150" y={L.capY} text-anchor="middle">Tchebycheffian B-splines along the flow</text>
+      </g>
+
+      <g transform={L.c}>
+        {L.sols.map((s, i) => (
+          <>
+            <image href={s.img.src} x={s.x} y={s.y} width={s.w} height={f1(s.w * ratio)} />
+            {i === 0
+              ? <text class="t sm" x={s.lx} y={s.ly}><tspan class="p">cos, sin only</tspan><tspan class="m"> · wiggles</tspan></text>
+              : <text class="t sm" x={s.lx} y={s.ly}><tspan class="c">with e</tspan><tspan class="c i" dy="-5" font-size="9.5">αt</tspan><tspan class="m" dy="5">{L.long ? ' · sharp layer, no wiggles' : ' · no wiggles'}</tspan></text>}
+          </>
+        ))}
+        <text class="t cap" x={L.capC.x} y={L.capC.y} text-anchor="middle">solution on the same 6 × 6 mesh</text>
+      </g>
+    </svg>
+  ))}
+  <figcaption>Case study 4 of the paper, recomputed for this figure: Péclet 100, 6 × 6 elements, no stabilization, colours as in the paper.</figcaption>
+</figure>
+
+<style>
+  .poster { container-type: inline-size; margin: 1.6rem 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  @container (max-width: 739.98px) {
+    .wide { display: none; }
+    .tall { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  figcaption { margin: .9rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--faint); }
+
+  .t { font-family: var(--sans); font-size: 14.5px; font-weight: 500; fill: var(--text); }
+  .sm { font-size: 12.5px; }
+  .cap { font-size: 14px; font-weight: 450; fill: var(--muted); }
+  .i { font-style: italic; }
+  .ink { fill: var(--text); }
+  .m { fill: var(--muted); }
+  .p { fill: var(--accent); }
+  .c { fill: var(--accent2); }
+
+  .ring { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; stroke-linejoin: round; }
+  .stream { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; }
+  .stream-head { fill: var(--accent); }
+  .exit { stroke: var(--accent2); stroke-width: 4; stroke-linecap: round; }
+  .axis { stroke: var(--faint); stroke-width: .9; }
+  .fn { fill: none; stroke: var(--muted); stroke-width: 1.15; stroke-linejoin: round; opacity: .55; }
+  .fn.steep { stroke: var(--accent2); stroke-width: 1.6; opacity: 1; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .arrow-head { fill: var(--muted); }
+</style>
