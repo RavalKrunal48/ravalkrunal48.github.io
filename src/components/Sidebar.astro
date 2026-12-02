@@ -48,8 +48,10 @@ const NameTag = home ? 'h1' : 'p';
 </header>
 
 <nav class="chips" aria-label="Sections">
-  {back && <a href={back.href} class="chip-back">← {back.label}</a>}
-  {sections.map((s) => <a href={`#${s.id}`} data-spy={s.id}>{s.label}</a>)}
+  <div class="chips-row">
+    {back && <a href={back.href} class="chip-back">← {back.label}</a>}
+    {sections.map((s) => <a href={`#${s.id}`} data-spy={s.id}>{s.label}</a>)}
+  </div>
 </nav>
 
 <script>
@@ -61,7 +63,7 @@ const NameTag = home ? 'h1' : 'p';
       const on = a.dataset.spy === id;
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      if (on && a.parentElement?.classList.contains('chips')) {
+      if (on && a.parentElement?.classList.contains('chips-row')) {
         const bar = a.parentElement;
         bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' });
       }
@@ -85,11 +87,18 @@ const NameTag = home ? 'h1' : 'p';
     --bg: var(--side-bg); /* icon cut-outs match the panel */
     display: flex; flex-direction: column; gap: 2.5rem;
     background: var(--side-bg); color: var(--side-muted);
-    margin: 0 -16px; padding: 3rem 16px 2rem;
+    margin: 0 calc(-1 * var(--gutter)); padding: 3rem var(--gutter) 2rem;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .22) transparent;
   }
-  .photo { display: block; width: 200px; height: 200px; object-fit: cover; border-radius: 50%; margin-bottom: 1.5rem; border: 6px solid var(--side-line); }
-  @media (max-width: 1023.98px) { .photo { width: 132px; height: 132px; border-width: 4px; } }
-  .name a { color: inherit; border-bottom: 0; }
+  .sidebar ::selection { background: rgba(255, 255, 255, .22); }
+  /* Photo: a fine ring set slightly apart from the picture (the gap is painted in the panel colour) */
+  .photo {
+    --gap: 5px;
+    display: block; width: 200px; height: 200px; object-fit: cover; border-radius: 50%; margin: 6px 0 1.6rem 6px;
+    box-shadow: 0 0 0 var(--gap) var(--side-bg), 0 0 0 calc(var(--gap) + 1px) rgba(255, 255, 255, .34);
+  }
+  @media (max-width: 1023.98px) { .photo { --gap: 4px; width: 128px; height: 128px; margin-bottom: 1.35rem; } }
+  .name a { color: inherit; text-decoration: none; }
   .name { margin: 0; font-family: var(--serif); font-size: 2.35rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; color: var(--side-text); }
 
   .toc ol { list-style: none; margin: 0; padding: 0; }
@@ -132,25 +141,30 @@ const NameTag = home ? 'h1' : 'p';
   }
   @media (min-width: 1024px) and (max-height: 860px) {
     .sidebar { padding-top: 2.5rem; padding-bottom: 1.75rem; }
-    .photo { width: 150px; height: 150px; margin-bottom: 1rem; border-width: 3px; }
+    .photo { --gap: 4px; width: 150px; height: 150px; margin-bottom: 1.1rem; }
     .name { font-size: 2.1rem; }
     .toc { margin-top: 1.75rem; }
     .toc a { padding: .38rem 0; }
   }
-  @media (min-width: 640px) and (max-width: 1023.98px) { .sidebar { margin: 0 -2.5rem; padding: 3rem 2.5rem 2rem; } }
   @media (max-width: 1023.98px) {
     .toc { display: none; }
-    .sidebar { gap: 1.75rem; }
+    .sidebar { gap: 1.6rem; padding-top: 2.5rem; padding-bottom: 1.75rem; }
     .chips {
-      display: flex; gap: .35rem; position: sticky; top: 0; z-index: 10;
-      margin: 0 -16px; padding: .65rem 16px; overflow-x: auto; scrollbar-width: none;
+      position: sticky; top: 0; z-index: 10; display: block;
+      margin: 0 calc(-1 * var(--gutter));
       background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
     }
-    .chips::-webkit-scrollbar { display: none; }
+    /* The row scrolls sideways; its edges fade out to show there is more */
+    .chips-row {
+      position: relative; /* offsetParent for the centring script */
+      display: flex; gap: .35rem; padding: .65rem 2.5rem .65rem var(--gutter); overflow-x: auto; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 2.5rem), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 2.5rem), transparent);
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
     .chips a { flex: none; font-size: .82rem; font-weight: 500; padding: .3rem .75rem; border-radius: 999px; color: var(--muted); }
     .chips a.active { background: var(--accent-soft); color: var(--accent); }
     .chips a.chip-back { color: var(--accent2); font-weight: 600; }
   }
-  @media (min-width: 640px) and (max-width: 1023.98px) { .chips { margin: 0 -2.5rem; padding: .65rem 2.5rem; } }
 </style>

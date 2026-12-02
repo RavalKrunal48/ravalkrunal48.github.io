@@ -17,21 +17,34 @@ const { sections, back, home = false, title, description } = Astro.props;
   <div class="page">
     <Sidebar sections={sections} back={back} home={home} />
     <main id="content">
-      <slot />
+      <div class="body"><slot /></div>
       <footer class="site-foot">
         <p>Designed and built by {profile.name}. Set in Source Serif and Inter, built with Astro.</p>
+        <a class="top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </footer>
     </main>
   </div>
 </Base>
 
 <style>
-  .page { padding: 0 16px; }
-  @media (min-width: 640px) and (max-width: 1023.98px) { .page { padding: 0 2.5rem; } }
+  .page { padding: 0 var(--gutter); }
   @media (min-width: 1024px) {
     .page { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); padding: 0; }
-    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 5rem clamp(2.5rem, 5vw, 6rem) 4rem; }
+    main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 5rem clamp(2.5rem, 5vw, 6rem) 0; }
+    /* Short pages (404) keep the footer at the bottom of the window */
+    main { display: flex; flex-direction: column; min-height: 100vh; }
+    .body { flex: 1 0 auto; }
   }
   @media (min-width: 1440px) { main { font-size: 1.0625rem; } }
-  .site-foot { font-size: .85rem; color: var(--faint); padding-bottom: 2rem; }
+
+  /* Footer: a hairline closes the page; colophon left, back-to-top right */
+  .site-foot {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem;
+    padding: 1.6rem 0 2.25rem; border-top: 1px solid var(--line);
+    font-size: .82rem; color: var(--faint);
+  }
+  .site-foot p { margin: 0; }
+  .top { flex: none; font-weight: 500; color: var(--muted); transition: color .15s; }
+  .top:hover { color: var(--accent); }
+  @media (min-width: 1024px) { .site-foot { padding-bottom: 2.75rem; } }
 </style>
