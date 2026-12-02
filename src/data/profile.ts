@@ -10,7 +10,6 @@ export const profile = {
   email: 'ravalkrunal48@gmail.com',
   socials: [
     { label: 'GitHub', icon: 'github', href: 'https://github.com/RavalKrunal48' },
-    // TODO: confirm handle — the old site uses krunal-raval-514875b3, the 2026 CV says krunal-raval
     { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/krunal-raval-514875b3' },
     { label: 'Google Scholar', icon: 'scholar', href: 'https://scholar.google.com/citations?user=43eQuaUAAAAJ' },
     { label: 'ORCID', icon: 'orcid', href: 'https://orcid.org/0000-0002-7036-7508' },
@@ -42,11 +41,12 @@ const dokken = { name: 'Tor Dokken', href: 'https://www.sintef.no/en/all-employe
 const muntingh = { name: 'Georg Muntingh', href: 'https://www.sintef.no/en/all-employees/employee/georg.muntingh/' };
 const meschke = { name: 'Günther Meschke', href: 'https://www.sd.ruhr-uni-bochum.de/mitarbeiter/Meschke.html' };
 
+// A \u00A0 (no-break space) keeps a proper name such as “Tor Vergata” on one line.
 // Sources: 2026 CVs and the old site's CV page (supervisor links). Role descriptions are kept in the
 // detailed CV only; the site lists organisation, role, place and dates.
 export const experience: Job[] = [
   {
-    period: 'Feb 2026 — Now',
+    period: 'Feb 2026 – Now',
     title: 'Algorithm Engineer',
     org: 'Hanomi AI',
     logo: 'hanomi',
@@ -54,7 +54,7 @@ export const experience: Job[] = [
     place: 'Bangalore, India',
   },
   {
-    period: 'Dec 2024 — Dec 2025',
+    period: 'Dec 2024 – Dec 2025',
     title: 'Postdoctoral Researcher',
     org: 'University of Florence',
     logo: 'unifi',
@@ -63,16 +63,16 @@ export const experience: Job[] = [
     supervisors: [{ name: 'Carlotta Giannelli', href: 'https://people.dimai.unifi.it/giannelli/' }],
   },
   {
-    period: 'Nov 2020 — Nov 2024',
+    period: 'Nov 2020 – Nov 2024',
     title: 'Doctoral Researcher, Marie Skłodowska-Curie Fellow',
-    org: 'University of Rome “Tor Vergata”',
+    org: 'University of Rome “Tor\u00A0Vergata”',
     logo: 'tor-vergata',
     url: 'https://web.uniroma2.it/',
     place: 'Department of Mathematics, Rome, Italy',
     supervisors: [manni, speleers],
   },
   {
-    period: 'May — Jun 2023\nMar — May 2022',
+    period: 'May – Jun 2023\nMar – May 2022',
     title: 'Visiting Researcher',
     org: 'SINTEF Digital',
     logo: 'sintef',
@@ -81,7 +81,7 @@ export const experience: Job[] = [
     supervisors: [dokken, muntingh],
   },
   {
-    period: 'Sep — Nov 2022',
+    period: 'Sep – Nov 2022',
     title: 'Visiting Researcher',
     org: 'University of Strathclyde',
     logo: 'strathclyde',
@@ -90,7 +90,7 @@ export const experience: Job[] = [
     supervisors: [{ name: 'Panagiotis Kaklis', href: 'https://www.strath.ac.uk/staff/kaklispanagiotisprof/' }],
   },
   {
-    period: 'Dec 2018 — Sep 2020',
+    period: 'Dec 2018 – Sep 2020',
     title: 'Research Assistant',
     org: 'Ruhr University Bochum',
     logo: 'rub',
@@ -99,9 +99,9 @@ export const experience: Job[] = [
     supervisors: [meschke],
   },
   {
-    period: 'Jan — Oct 2016',
+    period: 'Jan – Oct 2016',
     title: 'Industrial Internships, Design and Manufacturing',
-    org: 'Ferromatik Milacron and others',
+    org: 'Ferromatik\u00A0Milacron and others',
     logo: 'milacron',
     url: 'https://www.milacron.com/',
     place: 'Gujarat, India',
@@ -110,16 +110,16 @@ export const experience: Job[] = [
 
 export const education = [
   {
-    period: 'Nov 2020 — Jun 2024',
+    period: 'Nov 2020 – Jun 2024',
     title: 'Ph.D. in Mathematics (Marie Skłodowska-Curie Fellowship)',
-    org: 'University of Rome “Tor Vergata”, Italy',
+    org: 'University of Rome “Tor\u00A0Vergata”, Italy',
     logo: 'tor-vergata',
     url: 'https://web.uniroma2.it/',
     thesis: 'Non-uniform degree and Tchebycheffian spline technologies for adaptive isogeometric analysis',
     advisors: [manni, speleers],
   },
   {
-    period: '2017 — 2019',
+    period: '2017–2019',
     title: 'M.Sc. in Computational Engineering',
     org: 'Ruhr University Bochum, Germany',
     logo: 'rub',
@@ -132,7 +132,7 @@ export const education = [
     ],
   },
   {
-    period: '2013 — 2017',
+    period: '2013–2017',
     title: 'B.E. in Mechanical Engineering',
     org: 'Gujarat Technological University, India',
     logo: 'gtu',
@@ -172,7 +172,7 @@ export const projects: Project[] = [
   },
   {
     title: 'Tchebycheffian B-splines for isogeometric analysis',
-    year: '2023 — 2024',
+    year: '2023–2024',
     summary:
       'Spline spaces mixing polynomials with exponential and trigonometric functions, plus adaptive refinement on locally refined meshes, for more accurate PDE solutions per degree of freedom.',
     tags: ['IGA', 'MATLAB', 'Numerical PDEs'],
@@ -180,14 +180,14 @@ export const projects: Project[] = [
   },
   {
     title: 'Non-uniform degree LR B-splines',
-    year: '2022 — 2023',
+    year: '2022–2023',
     summary:
       'Local refinement and efficient data structures for locally refined B-splines whose polynomial degree varies across the mesh, developed during research stays at SINTEF and outperforming uniform-degree splines in engineering simulations.',
     tags: ['LR B-splines', 'hp-refinement', 'SINTEF'],
   },
   {
     title: 'Isogeometric simulation of mechanized tunnelling',
-    year: '2018 — 2020',
+    year: '2018–2020',
     summary:
       'A multi-patch isogeometric model of mechanized tunnelling in the Kratos Multiphysics framework, validated against FEM, with a C++ reader bringing Rhino CAD models into the analysis. MSc thesis work at Ruhr University Bochum.',
     tags: ['IGA', 'Kratos', 'Python', 'C++'],
@@ -230,10 +230,10 @@ export const meetings: Meeting[] = [
 ];
 
 export const awards = [
-  { year: 'Dec 2024 — 2025', title: 'Research grant, Future Artificial Intelligence Research (FAIR) foundation, Italy', href: 'https://fondazione-fair.it/en/' },
+  { year: 'Dec 2024 – 2025', title: 'Research grant, Future Artificial Intelligence Research (FAIR) foundation, Italy', href: 'https://fondazione-fair.it/en/' },
   { year: 'Sep 2024', title: 'CIME grant, summer school on High-Dimensional Approximation: From Theoretical Foundations to Machine Learning and PDEs', href: 'https://www.mat.uniroma2.it/~speleers/cime2024/' },
-  { year: 'Nov 2023 — Nov 2024', title: 'Research grant, Italian Research Center on HPC, Big Data and Quantum Computing', href: 'https://www.supercomputing-icsc.it/en/spoke-6-multiscale-modelling-engineering-applications-2/' },
+  { year: 'Nov 2023 – Nov 2024', title: 'Research grant, Italian Research Center on HPC, Big Data and Quantum Computing', href: 'https://www.supercomputing-icsc.it/en/spoke-6-multiscale-modelling-engineering-applications-2/' },
   { year: 'Jul 2023', title: 'SIAM travel award, Conference on Computational Geometric Design' },
-  { year: 'Nov 2020 — Oct 2023', title: 'LearninG, pRocessing, And oPtimising shapES (GRAPES) PhD Fellowship: Marie Skłodowska-Curie Innovative Training Network, funded by the European Commission', href: 'http://grapes-network.eu/' },
-  { year: 'Jul — Sep 2020', title: 'Research grant, Institute for Structural Mechanics, Ruhr University Bochum' },
+  { year: 'Nov 2020 – Oct 2023', title: 'LearninG, pRocessing, And oPtimising shapES (GRAPES) PhD Fellowship: Marie Skłodowska-Curie Innovative Training Network, funded by the European Commission', href: 'http://grapes-network.eu/' },
+  { year: 'Jul – Sep 2020', title: 'Research grant, Institute for Structural Mechanics, Ruhr University Bochum' },
 ];
