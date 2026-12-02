@@ -19,8 +19,8 @@ const { title = `${profile.name} — ${profile.role}`, description = profile.pit
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <script is:inline>
       try {
-        const t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        // light by default, whatever the system setting; dark only if the visitor chose it with the toggle
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
     </script>
   </head>
@@ -31,9 +31,7 @@ const { title = `${profile.name} — ${profile.role}`, description = profile.pit
       document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) =>
         btn.addEventListener('click', () => {
           const root = document.documentElement;
-          const dark = root.dataset.theme
-            ? root.dataset.theme === 'dark'
-            : matchMedia('(prefers-color-scheme: dark)').matches;
+          const dark = root.dataset.theme === 'dark';
           root.dataset.theme = dark ? 'light' : 'dark';
           try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
         }),

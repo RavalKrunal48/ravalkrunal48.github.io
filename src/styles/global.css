@@ -26,23 +26,7 @@
 }
 @media (min-width: 640px) and (max-width: 1023.98px) { :root { --gutter: 2.5rem; } }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #10151b;
-    --surface: #161d25;
-    --text: #e6e9ed;
-    --muted: #a7aeb9;
-    --faint: #767f8c;
-    --line: #25303a;
-    --accent: #6fcad7;
-    --accent-soft: #15323a;
-    --accent2: #e3a672;
-    --hover: rgba(111, 202, 215, 0.06);
-    --side-bg: #0a2830;
-    --side-line: rgba(255, 255, 255, 0.12);
-    color-scheme: dark;
-  }
-}
+/* Light is the default whatever the visitor's system setting; dark mode only when chosen with the toggle */
 :root[data-theme='dark'] {
   --bg: #10151b;
   --surface: #161d25;

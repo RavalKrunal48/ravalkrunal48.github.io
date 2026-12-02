@@ -123,10 +123,6 @@ const NameTag = home ? 'h1' : 'p';
   .sun { display: none; }
   :global(:root[data-theme='dark']) .sun { display: inline-flex; }
   :global(:root[data-theme='dark']) .moon { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .sun { display: inline-flex; }
-    :global(:root:not([data-theme='light'])) .moon { display: none; }
-  }
   .sidebar :focus-visible { outline-color: var(--side-accent); }
 
   .chips { display: none; }
