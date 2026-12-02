@@ -1,10 +1,12 @@
 import type { APIRoute } from 'astro';
+import { published, pageUrl } from '../lib/papers';
 
-// Every real page (not the 404 page or the redirects from old URLs), at the URLs the canonical tags use
-const paths = Object.keys(import.meta.glob('./**/*.astro'))
-  .filter((f) => !f.endsWith('/404.astro'))
-  .map((f) => f.slice(1).replace(/index\.astro$/, '').replace(/\.astro$/, '/'))
-  .sort();
+// Every real page (not the 404 page or the redirects from old URLs), at the URLs the canonical tags use:
+// the static .astro pages, plus one page per published paper (from the dynamic route)
+const staticPaths = Object.keys(import.meta.glob('./**/*.astro'))
+  .filter((f) => !f.endsWith('/404.astro') && !f.includes('['))
+  .map((f) => f.slice(1).replace(/index\.astro$/, '').replace(/\.astro$/, '/'));
+const paths = [...staticPaths, ...published.map(pageUrl)].sort();
 
 export const GET: APIRoute = ({ site }) =>
   new Response(

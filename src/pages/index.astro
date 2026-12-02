@@ -6,28 +6,17 @@ import Poster from '../components/Poster.astro';
 import { posters } from '../data/posters';
 import { designed } from '../components/posters';
 import { about, experience, education, skills, projects, meetings, awards, profile } from '../data/profile';
-import { parseBib } from '../lib/bibtex';
+import { published, drafts, pageUrl, pdfUrl, kind } from '../lib/papers';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { hy, keep } from '../lib/hyphenate';
-import bib from '../data/papers.bib?raw';
 
 const logoFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
 const logo = (name?: string) => (name ? logoFiles[`../assets/logos/${name}.png`]?.default : undefined);
 
-const papers = parseBib(bib);
-// Published work (articles and thesis), newest first; the thesis sorts after articles of the same year
-const published = papers
-  .filter((p) => p.type === 'article' || p.type === 'phdthesis')
-  .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || Number(a.type === 'phdthesis') - Number(b.type === 'phdthesis'));
-const drafts = papers.filter((p) => p.type === 'unpublished');
-
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const me = profile.name;
-// DOI first, then a web page, then our own copy of the PDF (the thesis), so every title is a real link
-const paperLink = (p: (typeof papers)[number]) =>
-  p.doi ? `https://doi.org/${p.doi}` : (p.html ?? (p.pdf ? `/assets/pdf/${encodeURIComponent(p.pdf)}` : undefined));
 
 const sections = [
   { id: 'about', label: 'About' },
@@ -116,8 +105,8 @@ const sections = [
             <li class:list={['pub', { 'has-poster': tiles, 'has-flow': !!Flow }]}>
               {tiles ? <Poster id={p.key} title={p.title} /> : !Flow && <p class="when">{p.year}</p>}
               <div>
-                {(tiles || Flow) && <p class="when kicker">{p.year} · {p.type === 'phdthesis' ? 'PhD thesis' : 'Journal article'}</p>}
-                <h3><a class="title" href={paperLink(p)} target="_blank" rel="noopener noreferrer" set:html={keep(esc(p.title))} /></h3>
+                {(tiles || Flow) && <p class="when kicker">{p.year} · {kind(p)}</p>}
+                <h3><a class="title" href={pageUrl(p)} set:html={keep(esc(p.title))} /></h3>
                 <p class="authors">
                   {p.authors.map((a, i) => (
                     <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
@@ -127,7 +116,7 @@ const sections = [
                 <p class="plinks">
                   {p.doi && <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noopener noreferrer">DOI</a>}
                   {p.arxiv && <a href={`https://arxiv.org/abs/${p.arxiv}`} target="_blank" rel="noopener noreferrer">arXiv</a>}
-                  {p.pdf && <a href={`/assets/pdf/${encodeURIComponent(p.pdf)}`} target="_blank" rel="noopener">PDF</a>}
+                  {p.pdf && <a href={pdfUrl(p)} target="_blank" rel="noopener">PDF</a>}
                 </p>
                 {p.abstract && (
                   <details>

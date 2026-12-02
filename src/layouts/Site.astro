@@ -14,6 +14,7 @@ interface Props {
 const { sections, back, home = false, title, description } = Astro.props;
 ---
 <Base title={title} description={description}>
+  <Fragment slot="head"><slot name="head" /></Fragment>
   <div class="page">
     <Sidebar sections={sections} back={back} home={home} />
     <main id="content">

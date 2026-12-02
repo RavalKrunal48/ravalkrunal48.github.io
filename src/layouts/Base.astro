@@ -53,6 +53,7 @@ const jsonLd = isHome
         if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>

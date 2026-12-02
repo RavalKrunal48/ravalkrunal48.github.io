@@ -13,12 +13,19 @@ export interface Paper {
   doi?: string;
   html?: string;
   pdf?: string;
+  /** Which version our PDF copy is, e.g. "Preprint (author version)" */
+  pdfVersion?: string;
   arxiv?: string;
   abbr?: string;
   note?: string;
   selected: boolean;
   abstract?: string;
+  /** Clean BibTeX for citing: the standard fields only, as written in papers.bib */
+  bibtex: string;
 }
+
+// Fields that are site bookkeeping (al-folio and ours), not part of a citation
+const SITE_FIELDS = new Set(['abstract', 'selected', 'abbr', 'bibtex_show', 'preview', 'pdf', 'pdfversion', 'html', 'arxiv']);
 
 const ACCENTS: Record<string, Record<string, string>> = {
   "'": { e: 'é', a: 'á', i: 'í', o: 'ó', u: 'ú', E: 'É' },
@@ -84,7 +91,7 @@ export function parseBib(src: string): Paper[] {
       type: m[1].toLowerCase(),
       title: delatex(fields.title ?? ''),
       authors,
-      venue: fields.journal ? delatex(fields.journal) : fields.school ? `PhD thesis, ${delatex(fields.school)}` : undefined,
+      venue: fields.journal ? delatex(fields.journal) : fields.school ? `PhD thesis, ${delatex(fields.school).replace(/"([^"]*)"/g, '“$1”')}` : undefined,
       year: fields.year ? Number(fields.year) : undefined,
       volume: fields.volume,
       pages: fields.pages,
@@ -96,6 +103,15 @@ export function parseBib(src: string): Paper[] {
       note: fields.note ? delatex(fields.note) : undefined,
       selected: fields.selected === 'true',
       abstract: fields.abstract ? delatex(fields.abstract) : undefined,
+      pdfVersion: fields.pdfversion,
+      bibtex: [
+        `@${m[1].toLowerCase()}{${m[2]},`,
+        Object.entries(fields)
+          .filter(([k]) => !SITE_FIELDS.has(k))
+          .map(([k, v]) => `  ${k} = {${v.replace(/\s+/g, ' ').trim()}}`)
+          .join(',\n'),
+        '}',
+      ].join('\n'),
     });
   }
   return papers;

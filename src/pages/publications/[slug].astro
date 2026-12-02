@@ -1,0 +1,183 @@
+---
+// One page per published paper: details, a prominent PDF download, abstract, the poster and a citation.
+// The head carries Google Scholar (Highwire) tags and ScholarlyArticle data so search engines can match
+// searches for the paper's title to this page and its PDF.
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import Site from '../../layouts/Site.astro';
+import Poster from '../../components/Poster.astro';
+import { designed } from '../../components/posters';
+import { posters } from '../../data/posters';
+import { profile } from '../../data/profile';
+import { published, slug, pageUrl, pdfUrl, kind, type Paper } from '../../lib/papers';
+import { hy, keep } from '../../lib/hyphenate';
+
+export function getStaticPaths() {
+  return published.map((p) => ({ params: { slug: slug(p) }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Paper };
+const me = profile.name;
+const site = Astro.site!;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const isThesis = p.type === 'phdthesis';
+const school = isThesis ? p.venue?.replace(/^PhD thesis, /, '') : undefined;
+const pdf = pdfUrl(p);
+const pdfAbs = pdf && String(new URL(pdf, site));
+const pageAbs = String(new URL(pageUrl(p), site));
+const doiUrl = p.doi && `https://doi.org/${p.doi}`;
+const mb = p.pdf ? statSync(join(process.cwd(), 'public/assets/pdf', p.pdf)).size / 1e6 : 0;
+const size = mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(mb * 1000)} kB`;
+
+const Flow = designed[p.key];
+const tiles = !Flow && !!posters[p.key];
+
+// Search snippet: who, where, when, then the start of the abstract, cut at a word near 200 characters
+const lead = `${kind(p)} by ${p.authors.join(', ')}. ${isThesis ? school : `${p.venue} ${p.volume ?? ''}`.trim()} (${p.year}).`;
+const rest = p.abstract ? ` ${p.abstract}` : '';
+const description = (lead + rest).length <= 200 ? lead + rest : (lead + rest).slice(0, 200).replace(/\s+\S*$/, '') + '…';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': isThesis ? 'Thesis' : 'ScholarlyArticle',
+  name: p.title,
+  headline: p.title,
+  url: pageAbs,
+  datePublished: String(p.year),
+  author: p.authors.map((a) =>
+    a === me ? { '@type': 'Person', '@id': `${site}#person`, name: a, url: String(site) } : { '@type': 'Person', name: a },
+  ),
+  ...(p.abstract && { abstract: p.abstract }),
+  ...(doiUrl && { sameAs: doiUrl }),
+  ...(isThesis
+    ? { sourceOrganization: { '@type': 'CollegeOrUniversity', name: school } }
+    : { isPartOf: { '@type': 'Periodical', name: p.venue } }),
+  ...(pdfAbs && { encoding: { '@type': 'MediaObject', contentUrl: pdfAbs, encodingFormat: 'application/pdf' } }),
+};
+
+const sections = [
+  { id: 'paper', label: 'Paper' },
+  ...(p.abstract ? [{ id: 'abstract', label: 'Abstract' }] : []),
+  ...(Flow || tiles ? [{ id: 'picture', label: 'In one picture' }] : []),
+  { id: 'cite', label: 'Cite' },
+];
+---
+<Site
+  sections={sections}
+  back={{ href: '/#publications', label: 'All publications' }}
+  title={`${p.title} (${p.year}) · ${me}`}
+  description={description}
+>
+  <Fragment slot="head">
+    {/* Google Scholar reads these to index the paper and link to its free PDF */}
+    <meta name="citation_title" content={p.title} />
+    {p.authors.map((a) => <meta name="citation_author" content={a} />)}
+    <meta name="citation_publication_date" content={String(p.year)} />
+    {!isThesis && <meta name="citation_journal_title" content={p.venue} />}
+    {p.volume && <meta name="citation_volume" content={p.volume} />}
+    {p.pages && <meta name="citation_firstpage" content={p.pages} />}
+    {p.doi && <meta name="citation_doi" content={p.doi} />}
+    {isThesis && <meta name="citation_dissertation_institution" content={school} />}
+    {pdfAbs && <meta name="citation_pdf_url" content={pdfAbs} />}
+    <meta name="citation_abstract_html_url" content={pageAbs} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <section id="paper">
+    <p class="kicker">{p.year} · {kind(p)}</p>
+    <h1 class="title" set:html={keep(esc(p.title))} />
+    <p class="authors">
+      {p.authors.map((a, i) => (
+        <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
+      ))}
+    </p>
+    <p class="venue"><em>{isThesis ? `PhD thesis, ${school}` : p.venue}</em>{p.volume && ` ${p.volume}`}{p.pages && `:${p.pages}`}{` (${p.year})`}</p>
+
+    <div class="get">
+      {pdf && (
+        <a class="button" href={pdf}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+          Download PDF <span class="size">{size}</span>
+        </a>
+      )}
+      {doiUrl && <a class="alt" href={doiUrl} target="_blank" rel="noopener noreferrer">Journal page (DOI)</a>}
+      {p.arxiv && <a class="alt" href={`https://arxiv.org/abs/${p.arxiv}`} target="_blank" rel="noopener noreferrer">arXiv</a>}
+    </div>
+    {p.pdfVersion && <p class="version">{p.pdfVersion}</p>}
+  </section>
+
+  {p.abstract && (
+    <section id="abstract">
+      <h2 class="sec">Abstract</h2>
+      <p class="prose" set:html={hy(esc(p.abstract))} />
+    </section>
+  )}
+
+  {(Flow || tiles) && (
+    <section id="picture">
+      <h2 class="sec">In one picture</h2>
+      {Flow ? <Flow /> : <div class="tiles"><Poster id={p.key} title={p.title} /></div>}
+    </section>
+  )}
+
+  <section id="cite">
+    <h2 class="sec">Cite</h2>
+    <div class="cite">
+      <pre><code>{p.bibtex}</code></pre>
+      <button type="button" class="copy" data-copy>Copy BibTeX</button>
+    </div>
+  </section>
+</Site>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement?.querySelector('code')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Select and copy the text';
+      }
+      setTimeout(() => (btn.textContent = 'Copy BibTeX'), 2000);
+    }),
+  );
+</script>
+
+<style>
+  .kicker { margin: 0 0 .9rem; font-size: .85rem; font-weight: 600; color: var(--accent2); }
+  .title {
+    font-family: var(--serif); font-size: clamp(1.9rem, 3.2vw, 2.8rem); font-weight: 600; line-height: 1.12;
+    letter-spacing: -0.015em; color: var(--text); max-width: 24em;
+  }
+  .authors { margin: 1.2rem 0 0; font-size: 1.05rem; }
+  .venue { margin: .25rem 0 0; font-size: .98rem; color: var(--faint); }
+
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin: 2rem 0 0; }
+  .button {
+    display: inline-flex; align-items: center; gap: .55rem; padding: .8rem 1.3rem; border-radius: 8px; border: 0;
+    background: var(--accent); color: var(--bg); font-weight: 600; transition: background .2s, transform .2s;
+  }
+  .button:hover { background: color-mix(in srgb, var(--accent) 85%, #000); color: var(--bg); transform: translateY(-1px); }
+  .button svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .button .size { font-weight: 500; opacity: .8; font-size: .9em; }
+  .alt { font-weight: 500; }
+  .version { margin: .7rem 0 0; font-size: .85rem; color: var(--faint); }
+
+  section + section { margin-top: 3.5rem; }
+  .prose { max-width: 50rem; margin: 0; font-size: 1.04rem; }
+  @media (max-width: 639.98px) { .prose { font-size: 1rem; } }
+  .tiles { max-width: 36rem; }
+
+  .cite { position: relative; max-width: 50rem; }
+  pre {
+    margin: 0; padding: 1.1rem 1.25rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); font-size: .82rem; line-height: 1.6;
+  }
+  .copy {
+    margin-top: .75rem; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+    color: var(--text); font: inherit; font-size: .85rem; font-weight: 500; cursor: pointer;
+  }
+  .copy:hover { border-color: var(--accent); color: var(--accent); }
+</style>
