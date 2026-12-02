@@ -65,7 +65,7 @@ const paper = 'https://doi.org/10.1016/j.cad.2026.104134';
   .kicker { margin: 0 0 .9rem; font-size: .85rem; font-weight: 600; color: var(--accent2); }
   .title {
     font-family: var(--serif); font-size: clamp(2.4rem, 4.2vw, 3.6rem); font-weight: 600; line-height: 1.08;
-    letter-spacing: -0.02em; color: var(--text); max-width: 22ch;
+    letter-spacing: -0.02em; color: var(--text); max-width: 17em;
   }
   #overview .lead { margin: 1.5rem 0 0; }
   .facts {
@@ -75,8 +75,7 @@ const paper = 'https://doi.org/10.1016/j.cad.2026.104134';
   dt { font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
   dd { margin: .3rem 0 0; font-size: 1rem; font-weight: 500; color: var(--text); }
   .prose { max-width: 50rem; margin: 0 0 1.15rem; font-size: 1.04rem; }
-  .prose a { color: var(--text); border-bottom: 1px solid var(--line); }
-  .prose a:hover { color: var(--accent); border-color: var(--accent); }
+  @media (max-width: 639.98px) { .prose { font-size: 1rem; } }
   .todo { max-width: 50rem; border: 1px dashed var(--line); border-radius: 12px; padding: 1.25rem 1.5rem; background: var(--surface); }
   .todo p { margin: 0; font-size: .95rem; }
   .next { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 2.5rem 0 0; }

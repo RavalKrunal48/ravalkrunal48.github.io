@@ -8,7 +8,7 @@ import { about, experience, education, skills, projects, meetings, awards, profi
 import { parseBib } from '../lib/bibtex';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { hy } from '../lib/hyphenate';
+import { hy, keep } from '../lib/hyphenate';
 import bib from '../data/papers.bib?raw';
 
 const logoFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
@@ -64,7 +64,7 @@ const sections = [
               {logo(e.logo) && <Image class="e-logo" src={logo(e.logo)!} alt="" width={56} height={56} densities={[1, 2]} />}
               <div>
                 <h3 class="e-title">{e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer">{e.org}</a> : e.org}</h3>
-                <p class="e-sub">{e.title}{e.grade && <span class="grade"> · {e.grade}</span>}</p>
+                <p class="e-sub">{e.title}{e.grade && <>{' '}<span class="grade"><span class="dot">· </span>{e.grade}</span></>}</p>
                 <p class="e-meta"><span class="k">Thesis</span> {e.thesis}</p>
                 {e.advisors.length > 0 && <p class="e-meta"><span class="k">{e.advisors.length > 1 ? 'Advisors' : 'Advisor'}</span> <People list={e.advisors} /></p>}
               </div>
@@ -74,7 +74,7 @@ const sections = [
         </ol>
         <h3 class="sub">Skills</h3>
         <dl class="skills">
-          {skills.map((s) => (<><dt>{s.group}</dt><dd>{s.items}</dd></>))}
+          {skills.map((s) => (<><dt>{s.group}</dt><dd set:html={keep(esc(s.items))} /></>))}
         </dl>
       </section>
 
@@ -84,13 +84,15 @@ const sections = [
           {projects.map((p) => {
             const href = p.slug ? `/projects/${p.slug}/` : p.link?.href;
             const Tag = href ? 'a' : 'div';
+            // The last word (or a whole "LR B-splines") stays on the same line as the arrow
+            const tail = p.title.match(/(?:LR )?\S+$/)![0];
             return (
               <li>
                 <Tag class:list={['card', { linked: !!href, featured: !!p.slug }]} href={href} target={href && !p.slug ? '_blank' : undefined} rel={href && !p.slug ? 'noopener noreferrer' : undefined}>
                   <p class="when">{p.year}{p.slug && <span class="badge">Case study · 3D demo</span>}</p>
                   <h3>
-                    {p.title.split(' ').slice(0, -1).join(' ')}{' '}
-                    <span class="nowrap">{p.title.split(' ').at(-1)}{href && <span class="go"><Icon name="arrow" size={15} /></span>}</span>
+                    <Fragment set:html={keep(esc(p.title.slice(0, -tail.length)))} />
+                    <span class="nowrap">{tail}{href && <span class="go"><Icon name="arrow" size={15} /></span>}</span>
                   </h3>
                   <p class="sum" set:html={hy(p.summary)} />
                   <ul class="tag-list">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
@@ -109,7 +111,7 @@ const sections = [
               {posters[p.key] ? <Poster id={p.key} title={p.title} /> : <p class="when">{p.year}</p>}
               <div>
                 {posters[p.key] && <p class="when kicker">{p.year} · {p.type === 'phdthesis' ? 'PhD thesis' : 'Journal article'}</p>}
-                <h3><a class="title" href={paperLink(p)} target="_blank" rel="noopener noreferrer">{p.title}</a></h3>
+                <h3><a class="title" href={paperLink(p)} target="_blank" rel="noopener noreferrer" set:html={keep(esc(p.title))} /></h3>
                 <p class="authors">
                   {p.authors.map((a, i) => (
                     <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
@@ -135,7 +137,7 @@ const sections = [
         <ul class="drafts">
           {drafts.map((p) => (
             <li>
-              <span class="dtitle">{p.title}</span>
+              <span class="dtitle" set:html={keep(esc(p.title))} />
               <span class="authors">{p.authors.map((a, i) => (<>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>))}</span>
             </li>
           ))}
@@ -175,7 +177,7 @@ const sections = [
       <section id="contact">
         <h2 class="sec">Contact</h2>
         <p class="lead" set:html={hy('Working on something where geometry, simulation and machine learning meet? Want to collaborate, or have an interesting challenge you’d like a second pair of eyes on? I’d be glad to hear about it, so feel free to get in touch.')} />
-        <a class="button" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> Say hello: {profile.email}</a>
+        <a class="button" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> <span>Say hello: <span class="nb">{profile.email}</span></span></a>
         <p class="also">
           You can also find me on{' '}
           {profile.socials.filter((s) => s.icon !== 'mail').map((s, i, all) => (
@@ -191,23 +193,28 @@ const sections = [
   /* About */
   #about p { margin: 0 0 1.15rem; font-size: 1.04rem; max-width: 50rem; }
   #about p.intro { font-size: 1.3rem; line-height: 1.6; color: var(--text); margin-bottom: 1.5rem; }
-  @media (max-width: 639.98px) { #about p.intro { font-size: 1.12rem; } }
+  /* Phones: slightly smaller type keeps justified lines even in the narrow column */
+  @media (max-width: 639.98px) { #about p { font-size: 1rem; } #about p.intro { font-size: 1.08rem; } }
 
   /* Entries: experience, education, awards */
   .entries { list-style: none; margin: 0; padding: 0; }
-  .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 2rem; padding: 1.35rem 0; border-top: 1px solid var(--line); }
+  /* Dates share the title's baseline; the logo hangs from the top of the row */
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 2rem; align-items: baseline; padding: 1.4rem 0; border-top: 1px solid var(--line); }
   .entry:first-child { border-top: 0; padding-top: 0; }
   .entry.with-logo { grid-template-columns: 3.5rem minmax(0, 1fr) auto; column-gap: 1.25rem; }
-  .e-logo { width: 3.5rem; height: 3.5rem; border-radius: 10px; background: #fff; border: 1px solid var(--line); object-fit: contain; }
+  .e-logo { align-self: start; width: 3.5rem; height: 3.5rem; border-radius: 10px; background: #fff; border: 1px solid var(--line); object-fit: contain; }
   .e-title { font-size: 1.22rem; font-weight: 650; line-height: 1.35; color: var(--text); }
+  .e-title a { transition: color .15s; }
   .e-title a:hover { color: var(--accent); }
   .e-sub { margin: .2rem 0 0; font-size: 1.04rem; font-weight: 500; color: var(--accent); }
-  .grade { color: var(--muted); font-weight: 400; }
+  .grade { color: var(--muted); font-weight: 400; white-space: nowrap; }
+  @media (max-width: 639.98px) { .grade { display: block; } .grade .dot { display: none; } }
   .e-meta { margin: .3rem 0 0; font-size: .92rem; color: var(--muted); }
-  .e-date { margin: 0; padding-top: .2rem; text-align: right; font-size: .92rem; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .e-date { margin: 0; text-align: right; font-size: .92rem; font-weight: 600; line-height: 1.6; color: var(--accent2); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .e-date span { display: block; }
-  .awards .e-title { font-size: 1.05rem; font-weight: 600; }
-  .awards .entry { padding: 1rem 0; }
+  .awards .e-title { font-size: 1.05rem; font-weight: 600; line-height: 1.45; }
+  .awards .entry { padding: 1.05rem 0; }
+  .awards .entry:first-child { padding-top: 0; }
   @media (max-width: 639.98px) {
     .entry { grid-template-columns: 1fr; }
     .e-date { order: -1; text-align: left; padding: 0 0 .2rem; font-size: .85rem; }
@@ -216,11 +223,15 @@ const sections = [
     .e-logo { width: 2.75rem; height: 2.75rem; border-radius: 8px; }
   }
 
-  /* Skills */
-  .skills { display: grid; grid-template-columns: 11rem 1fr; gap: .8rem 1.5rem; margin: 0; }
-  .skills dt { font-size: .98rem; font-weight: 600; color: var(--text); }
-  .skills dd { margin: 0; font-size: .98rem; max-width: 50rem; }
-  @media (max-width: 639.98px) { .skills { grid-template-columns: 1fr; gap: .1rem; } .skills dd { margin-bottom: .7rem; } }
+  /* Skills: a two-column table with the same hairlines as the entries above */
+  .skills { display: grid; grid-template-columns: 11rem minmax(0, 1fr); margin: 0; }
+  .skills dt, .skills dd { margin: 0; padding: .8rem 0; border-top: 1px solid var(--line); font-size: .98rem; }
+  .skills dt { padding-right: 1.5rem; font-weight: 600; color: var(--text); }
+  .skills dt:first-of-type, .skills dd:first-of-type { border-top: 0; padding-top: 0; }
+  @media (max-width: 639.98px) {
+    .skills { grid-template-columns: minmax(0, 1fr); }
+    .skills dd { border-top: 0; padding-top: .1rem; }
+  }
 
   /* Projects */
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
@@ -242,6 +253,7 @@ const sections = [
   .nowrap { white-space: nowrap; }
   .go { display: inline-flex; margin-left: .3rem; vertical-align: -1px; transition: transform .2s; }
   .card.linked:hover .go { transform: translate(3px, -3px); }
+  @media (max-width: 639.98px) { .card { padding: 1.35rem 1.3rem 1.25rem; } }
 
   /* Publications */
   .pubs, .drafts { list-style: none; margin: 0; padding: 0; }
@@ -260,8 +272,8 @@ const sections = [
   .authors { margin: .4rem 0 0; font-size: .95rem; }
   .venue { margin: .15rem 0 0; font-size: .92rem; color: var(--faint); }
   .plinks { display: flex; gap: .5rem; margin: .7rem 0 0; }
-  .plinks a { font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: .12rem .55rem; }
-  .plinks a:hover { border-color: var(--accent); }
+  .plinks a { font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: .12rem .55rem; transition: border-color .15s, background .15s; }
+  .plinks a:hover { border-color: var(--accent); background: var(--accent-soft); }
   details { margin-top: .7rem; font-size: .93rem; }
   summary { cursor: pointer; color: var(--faint); font-size: .85rem; font-weight: 500; width: fit-content; }
   summary:hover { color: var(--text); }
@@ -276,6 +288,8 @@ const sections = [
   .year { display: grid; grid-template-columns: 5rem 1fr; gap: 1.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
   .year:first-child { border-top: 0; padding-top: 0; }
   .year > .when { font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; }
+  /* On wide screens the year stays in view while its list scrolls past */
+  @media (min-width: 1024px) { .year > .when { position: sticky; top: 1.75rem; align-self: start; } }
   @media (max-width: 639.98px) { .year { grid-template-columns: 1fr; gap: .6rem; } .year > .when { font-size: 1.1rem; } }
   .meets { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
   .meets li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; row-gap: .15rem; }
@@ -292,5 +306,9 @@ const sections = [
   }
   .also { margin: 1.5rem 0 0; font-size: .95rem; color: var(--muted); }
   .button:hover { background: color-mix(in srgb, var(--accent) 85%, #000); transform: translateY(-1px); }
+  /* Phones: a full-width button; if the address cannot fit, it drops to a centred second line */
+  @media (max-width: 639.98px) {
+    .button { display: flex; justify-content: center; text-align: center; padding: .85rem 1rem; font-size: .95rem; }
+  }
 
 </style>
