@@ -7,7 +7,7 @@
   --surface: #f6f8f9;
   --text: #16202a;
   --muted: #4a5360;
-  --faint: #7a8390;
+  --faint: #687280; /* 4.9:1 on white, passes WCAG AA for small text */
   --line: #e3e7eb;
   --accent: #0e6a7b;        /* petrol: links, tags (5.9:1 on white) */
   --accent-soft: #e3f0f3;

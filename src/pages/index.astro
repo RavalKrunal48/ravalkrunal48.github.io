@@ -25,7 +25,9 @@ const drafts = papers.filter((p) => p.type === 'unpublished');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const me = profile.name;
-const paperLink = (p: (typeof papers)[number]) => (p.doi ? `https://doi.org/${p.doi}` : p.html);
+// DOI first, then a web page, then our own copy of the PDF (the thesis), so every title is a real link
+const paperLink = (p: (typeof papers)[number]) =>
+  p.doi ? `https://doi.org/${p.doi}` : (p.html ?? (p.pdf ? `/assets/pdf/${encodeURIComponent(p.pdf)}` : undefined));
 
 const sections = [
   { id: 'about', label: 'About' },
