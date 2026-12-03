@@ -39,3 +39,28 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tell Bing (and the other IndexNow search engines) that the site's pages changed, so they recrawl soon
+  # instead of on their own schedule. The key is public by design: it must match public/<key>.txt on the site.
+  # A failed ping never fails the deploy.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      SITE: https://ravalkrunal48.github.io
+      KEY: 5b47aa0cd6466c85cf573a5b5935614b
+    steps:
+      - name: Ping IndexNow with every page in the sitemap
+        run: |
+          # wait until the new deploy (with the key file) is being served
+          curl -sf --retry 10 --retry-all-errors --retry-delay 6 "$SITE/$KEY.txt" -o /dev/null
+          urls=$(curl -sf "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' | jq -R . | jq -s .)
+          echo "Submitting: $urls"
+          jq -n --arg host "${SITE#https://}" --arg key "$KEY" --arg loc "$SITE/$KEY.txt" --argjson urls "$urls" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: $urls}' > body.json
+          code=$(curl -s -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow answered HTTP $code"; cat response.txt
+          # 200 = accepted, 202 = accepted while the key is being verified
+          [ "$code" = 200 ] || [ "$code" = 202 ]
