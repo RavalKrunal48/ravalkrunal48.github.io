@@ -1,0 +1,134 @@
+---
+// Poster for the PhD thesis, "Non-uniform degree and Tchebycheffian spline technologies for adaptive isogeometric
+// analysis" (Tor Vergata, 2024). Chapters 3 and 4 have their own papers and posters, so this one is about Chapter 5,
+// non-uniform degree LR B-splines. Read left to right: local degree elevation in the constructive example
+// (Figs. 5.2–5.3), the hp-refined mesh of case study 10 (Fig. 5.11a), and its solution (Fig. 5.12) with the numbers
+// of Table 5.1. All pictures are the thesis's own, cropped (scripts/posters/ravaldissertation_figures.py), and keep
+// its colours for the polynomial degree. Two compositions: landscape, and portrait for narrow screens.
+import { getImage } from 'astro:assets';
+import m0 from '../../assets/posters/ravaldissertation/ex-m0.png';
+import m1 from '../../assets/posters/ravaldissertation/ex-m1.png';
+import m3 from '../../assets/posters/ravaldissertation/ex-m3.png';
+import solution from '../../assets/posters/ravaldissertation/cs10-solution-3d.png';
+import hpMesh from '../../assets/comparisons/ravaldissertation/cs10-mesh-hp.png';
+
+const web = (src: ImageMetadata, width: number) => getImage({ src, width, format: 'webp' });
+const [e0, e1, e3, mesh, sol] = await Promise.all([web(m0, 180), web(m1, 180), web(m3, 180), web(hpMesh, 539), web(solution, 640)]);
+const ratio = solution.height / solution.width;
+const f1 = (v: number) => +v.toFixed(1);
+
+// The thesis's colours for the polynomial degree (as in its figures)
+const degrees = [
+  { p: 2, c: '#d85218' },
+  { p: 3, c: '#ecb01f' },
+  { p: 4, c: '#7d2e8d' },
+  { p: 5, c: '#76ab2f' },
+  { p: 6, c: '#4cbded' },
+];
+
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 9) => {
+  const L = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / L, dy = (y2 - y1) / L, w = s * 0.4;
+  return {
+    line: `M${x1} ${y1}L${f1(x2 - dx * s * 0.8)} ${f1(y2 - dy * s * 0.8)}`,
+    head: `M${x2} ${y2}L${f1(x2 - dx * s - dy * w)} ${f1(y2 - dy * s + dx * w)}L${f1(x2 - dx * s * 0.72)} ${f1(y2 - dy * s * 0.72)}L${f1(x2 - dx * s + dy * w)} ${f1(y2 - dy * s - dx * w)}Z`,
+  };
+};
+
+// Region A: the constructive example, three small meshes in a row
+const es = 66, ey = 120, ex = [14, 112, 210];
+const small = [
+  { img: e0, label: 'degree 2' },
+  { img: e1, label: '2 and 3' },
+  { img: e3, label: '2 to 4' },
+];
+const steps = [
+  { x1: ex[0] + es + 6, x2: ex[1] - 6, t: 'p' },
+  { x1: ex[1] + es + 6, x2: ex[2] - 6, t: 'h, p' },
+];
+// Region B: the hp-refined mesh
+const ms = 214;
+
+const layouts = [
+  {
+    cls: 'wide', vb: '0 0 1000 384', a: 'translate(0 0)', b: 'translate(316 0)', c: 'translate(650 0)',
+    arrows: [arrow(296, 164, 330, 164), arrow(578, 164, 640, 164)],
+    cap: { a: 372, b: 372, c: 372 },
+  },
+  {
+    cls: 'tall', vb: '0 0 400 940', a: 'translate(62 -100)', b: 'translate(82 210)', c: 'translate(35 560)',
+    arrows: [arrow(200, 214, 200, 244), arrow(200, 556, 200, 586)],
+    cap: { a: 300, b: 332, c: 362 },
+  },
+];
+const summary = 'Poster. Left: in a small example, single B-splines get a higher degree: from degree 2 everywhere, to degrees 2 and 3, then after mesh refinement degrees 2 to 4. Middle: for an advection–diffusion problem with sharp layers, the hp-refined mesh has degree up to 6 near the layers and 2 away from them, with 21,685 degrees of freedom. Right: the solution has no spurious oscillations and needs 157,976 quadrature points, against 983,479 for degree 6 everywhere.';
+---
+<figure class="poster">
+  {layouts.map((L) => (
+    <svg class={L.cls} viewBox={L.vb} role="img" aria-label={summary}>
+      {L.arrows.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+      <g transform={L.a}>
+        {small.map((s, i) => (
+          <>
+            <image href={s.img.src} x={ex[i]} y={ey} width={es} height={es} />
+            <text class="t sm m" x={ex[i] + es / 2} y={ey + es + 20} text-anchor="middle">{s.label}</text>
+          </>
+        ))}
+        {steps.map((s) => {
+          const a = arrow(s.x1, ey + es / 2, s.x2, ey + es / 2, 7);
+          return (
+            <>
+              <path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} />
+              <text class="t sm m i" x={(s.x1 + s.x2) / 2} y={ey + es / 2 - 8} text-anchor="middle">{s.t}</text>
+            </>
+          );
+        })}
+        <text class="t sm m" x="14" y="250">p: raise the degree of one B-spline</text>
+        <text class="t sm m" x="14" y="268">h: halve its knot spans</text>
+        <text class="t cap" x="143" y={L.cap.a} text-anchor="middle">raise the degree locally</text>
+      </g>
+
+      <g transform={L.b}>
+        <text class="t sm m" x="24" y="56">degree</text>
+        {degrees.map((d, i) => (
+          <>
+            <rect x={78 + i * 32} y="45" width="12" height="12" rx="2" fill={d.c} />
+            <text class="t sm" x={94 + i * 32} y="56">{d.p}</text>
+          </>
+        ))}
+        <image href={mesh.src} x="24" y="72" width={ms} height={ms} />
+        <text class="t sm m" x="24" y={72 + ms + 22}>21,685 degrees of freedom</text>
+        <text class="t cap" x={24 + ms / 2} y={L.cap.b} text-anchor="middle">high degree only near the layers</text>
+      </g>
+
+      <g transform={L.c}>
+        <image href={sol.src} x="20" y="40" width="290" height={f1(290 * ratio)} />
+        <text class="t" x="20" y="290">157,976<tspan class="m"> quadrature points</tspan></text>
+        <text class="t sm m" x="20" y="310">degree 6 everywhere needs 983,479</text>
+        <text class="t sm m" x="20" y="327">no spurious oscillations</text>
+        <text class="t cap" x="165" y={L.cap.c} text-anchor="middle">solution on the hp-refined mesh</text>
+      </g>
+    </svg>
+  ))}
+  <figcaption>Chapter 5 of the thesis: LR B-splines whose degree can differ from one B-spline to the next. The example is an advection–diffusion problem with diffusion 10<sup>−6</sup> and flow at 45° (case study 10), with SUPG stabilization. Pictures and numbers are the thesis's (Figs. 5.2–5.3, 5.11–5.12, Table 5.1).</figcaption>
+</figure>
+
+<style>
+  .poster { container-type: inline-size; margin: 1.6rem 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  @container (max-width: 739.98px) {
+    .wide { display: none; }
+    .tall { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  figcaption { margin: .9rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--faint); }
+
+  .t { font-family: var(--sans); font-size: 14.5px; font-weight: 500; fill: var(--text); }
+  .sm { font-size: 12.5px; }
+  .cap { font-size: 14px; font-weight: 450; fill: var(--muted); }
+  .i { font-style: italic; }
+  .m { fill: var(--muted); }
+
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .arrow-head { fill: var(--muted); }
+</style>

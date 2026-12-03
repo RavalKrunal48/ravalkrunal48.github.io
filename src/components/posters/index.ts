@@ -3,9 +3,11 @@
 import Raval2023Tchebycheffian from './Raval2023Tchebycheffian.astro';
 import Raval2024TchebycheffianLR from './Raval2024TchebycheffianLR.astro';
 import Biliotti2026DataDriven from './Biliotti2026DataDriven.astro';
+import RavalDissertation from './RavalDissertation.astro';
 
 export const designed: Partial<Record<string, typeof Raval2023Tchebycheffian>> = {
   raval2023tchebycheffian: Raval2023Tchebycheffian,
   raval2024tchebycheffianLR: Raval2024TchebycheffianLR,
   biliotti2026datadriven: Biliotti2026DataDriven,
+  ravaldissertation: RavalDissertation,
 };

@@ -7,6 +7,7 @@ import Site from '../../layouts/Site.astro';
 import Poster from '../../components/Poster.astro';
 import Comparisons from '../../components/Comparisons.astro';
 import { comparisons } from '../../data/comparisons';
+import { chapters } from '../../data/chapters';
 import { designed } from '../../components/posters';
 import { posters } from '../../data/posters';
 import { profile } from '../../data/profile';
@@ -55,9 +56,13 @@ const jsonLd = {
   ...(pdfAbs && { encoding: { '@type': 'MediaObject', contentUrl: pdfAbs, encodingFormat: 'application/pdf' } }),
 };
 
+// Chapters of a thesis, linking those published as papers to the papers' pages
+const chs = (chapters[p.key] ?? []).map((c) => ({ ...c, of: c.paper ? published.find((q) => q.key === c.paper) : undefined }));
+
 const sections = [
   { id: 'paper', label: 'Paper' },
   ...(p.abstract ? [{ id: 'abstract', label: 'Abstract' }] : []),
+  ...(chs.length ? [{ id: 'chapters', label: 'Chapters' }] : []),
   ...(comparisons[p.key]?.length ? [{ id: 'comparison', label: 'Comparison' }] : []),
 ];
 ---
@@ -111,10 +116,28 @@ const sections = [
     </section>
   )}
 
+  {chs.length > 0 && (
+    <section id="chapters">
+      <h2 class="sec">Chapters</h2>
+      <ol class="chapters">
+        {chs.map((c) => (
+          <li>
+            <span class="n">{c.n}</span>
+            <div>
+              <p class="ct">{c.title}</p>
+              {c.of && <p class="cd">Published as <a href={pageUrl(c.of)} set:html={keep(esc(c.of.title))} /> ({c.of.year})</p>}
+              {c.text && <p class="cd" set:html={hy(esc(c.text))} />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
   {/* The poster on its own, straight after the abstract */}
   {(Flow || tiles) && <div class="visual">{Flow ? <Flow /> : <div class="tiles"><Poster id={p.key} title={p.title} /></div>}</div>}
 
-  <Comparisons id={p.key} />
+  <Comparisons id={p.key} tag={isThesis ? 'this thesis' : 'this paper'} />
 </Site>
 
 <script>
@@ -161,6 +184,14 @@ const sections = [
   .prose { max-width: 50rem; margin: 0; font-size: 1.04rem; }
   @media (max-width: 639.98px) { .prose { font-size: 1rem; } }
   .visual { margin-top: 3rem; }
+
+  .chapters { list-style: none; margin: 0; padding: 0; max-width: 50rem; }
+  .chapters li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 .8rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+  .chapters li:last-child { border-bottom: 1px solid var(--line); }
+  .n { font-size: .85rem; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; padding-top: .1rem; }
+  .ct { margin: 0; font-weight: 600; line-height: 1.4; }
+  .cd { margin: .25rem 0 0; font-size: .95rem; color: var(--muted); }
+  .cd a { color: var(--accent); }
   .tiles { max-width: 36rem; }
 
   .cite { max-width: 50rem; margin: 1rem 0 0; }

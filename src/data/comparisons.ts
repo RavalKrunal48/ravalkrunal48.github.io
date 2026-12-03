@@ -27,6 +27,8 @@ export interface Comparison {
   layout?: 'columns' | 'rows';
   /** Figures shown on their own (for table-led comparisons) */
   figures?: { src: string; alt: string; width?: string }[];
+  /** Colour key for the panels, in the source's own colours (e.g. polynomial degree) */
+  legend?: { title: string; items: { label: string; color: string }[] };
   /** Numbers from the paper; values like "7.9294e-04" are typeset as 7.9294 × 10⁻⁴ */
   table?: { head: string[]; rows: string[][]; oursRow?: number; oursCol?: number };
   source: string;
@@ -159,6 +161,52 @@ export const comparisons: Record<string, Comparison[]> = {
         oursRow: 2,
       },
       source: 'Fig. 16, Table 3 and Section 5.3.1 of the paper.',
+    },
+  ],
+
+  // The thesis: only Chapter 5 (non-uniform degree LR B-splines); Chapters 3 and 4 are the 2023 and 2024 papers
+  ravaldissertation: [
+    {
+      title: 'Sharp layers: high degree only near the layers',
+      text:
+        'Advection–diffusion with diffusion 10⁻⁶ and the flow at 45° (case study 10), all with SUPG stabilization. Alternating local degree elevation and local mesh refinement (hp-refinement) raises the degree up to 6 near the internal and boundary layers and keeps degree 2 away from them. Against uniform-degree h-refinement at a similar number of degrees of freedom, its solution has the smallest over- and undershoot, and it needs fewer quadrature points to assemble than degree 2 everywhere, and far fewer than degree 6 everywhere.',
+      methods: [
+        { name: 'hp-refinement', ours: true, panels: ['cs10-mesh-hp'], note: 'LR-mesh M8 · degrees 2 to 6' },
+        { name: 'h-refinement, degree 2', panels: ['cs10-mesh-h2'], note: 'LR-mesh M6' },
+        { name: 'h-refinement, degree 6', panels: ['cs10-mesh-h6'], note: 'LR-mesh M5' },
+      ],
+      rows: ['LR-mesh'],
+      aspect: ['1 / 1'],
+      legend: {
+        title: 'Degree',
+        items: [
+          { label: '2', color: '#d85218' },
+          { label: '3', color: '#ecb01f' },
+          { label: '4', color: '#7d2e8d' },
+          { label: '5', color: '#76ab2f' },
+          { label: '6', color: '#4cbded' },
+        ],
+      },
+      table: {
+        head: ['', 'Degree', 'dof', 'Quadrature points', 'Max', 'Min'],
+        rows: [
+          ['hp-refinement', '2 to 6', '21,685', '157,976', '1.0044', '-6.1310e-03'],
+          ['h-refinement', '2', '19,246', '185,004', '1.0634', '-5.9012e-02'],
+          ['h-refinement', '6', '19,243', '983,479', '1.0073', '-7.3458e-03'],
+        ],
+        oursRow: 0,
+      },
+      source: 'Fig. 5.11, Table 5.1 and Section 5.3.2 (case study 10) of the thesis. Max and min: the extreme values of the solution near the layers, ideally 1 and 0.',
+    },
+    {
+      title: 'Smooth solution: low degree first, higher degree later',
+      text:
+        'A Poisson problem with the smooth solution sin(2πx) cos(2πy) (case study 9), where local refinement helps little and higher degree helps most. hp-refinement starts from degree 2 and raises the degree step by step up to 6. Per degree of freedom it converges faster than h-refinement of degree up to 4, while for degrees 5 and 6 “the convergence appears to be slower, possibly due to lower smoothness”. For similar accuracy it needs fewer quadrature points than h-refinement of higher degree.',
+      figures: [
+        { src: 'cs9-error-dof', alt: 'Relative H1-seminorm error against degrees of freedom for h-refinement of degree 2 to 5 and hp-refinement of degree 2 to 6 (Fig. 5.10a).', width: '32rem' },
+        { src: 'cs9-error-nqp', alt: 'Relative H1-seminorm error against the number of quadrature points (Fig. 5.10b).', width: '20rem' },
+      ],
+      source: 'Fig. 5.10 and Section 5.3.1 (case study 9) of the thesis. Left: error against degrees of freedom; right: error against quadrature points.',
     },
   ],
 };

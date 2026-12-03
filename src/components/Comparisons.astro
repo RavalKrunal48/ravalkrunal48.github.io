@@ -6,7 +6,7 @@ import type { ImageMetadata } from 'astro';
 import { comparisons, type Comparison } from '../data/comparisons';
 import { hy } from '../lib/hyphenate';
 
-interface Props { id: string }
+interface Props { id: string; /** Tag on the column of the work itself */ tag?: string }
 const list = comparisons[Astro.props.id] ?? [];
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/comparisons/*/*.png', { eager: true });
 const img = (name: string) => files[`../assets/comparisons/${Astro.props.id}/${name}.png`]?.default;
@@ -14,9 +14,13 @@ const img = (name: string) => files[`../assets/comparisons/${Astro.props.id}/${n
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // "7.9294e-04" -> 7.9294 × 10⁻⁴ (as in the papers' tables)
 const num = (s: string) =>
-  esc(s).replace(/^(-?\d+(?:\.\d+)?)e([+-]?)0*(\d+)$/, (_m, m, sign, e) => `${m} × 10<sup>${sign === '-' ? '−' : ''}${e}</sup>`);
+  esc(s)
+    .replace(/^(-?\d+(?:\.\d+)?)e([+-]?)0*(\d+)$/, (_m, m, sign, e) => `${m} × 10<sup>${sign === '-' ? '−' : ''}${e}</sup>`)
+    .replace(/^-/, '−');
+// What each row of panels shows; nothing to say when there is a single row
 const rowsLine = (rows: string[], layout?: string) =>
-  layout === 'rows'
+  rows.length < 2 ? ''
+  : layout === 'rows'
     ? `Left: ${rows[0]}; right: ${rows[1]}.`
     : rows.length === 2 ? `Top: ${rows[0]}; bottom: ${rows[1]}.` : `From top: ${rows.join('; ')}.`;
 
@@ -42,7 +46,7 @@ const table = (t: NonNullable<Comparison['table']>) => {
           <div class:list={['grid', { byrow: c.layout === 'rows' }]} style={`--n: ${c.methods.length}; --r: ${c.methods[0].panels.length}`}>
             {c.methods.map((m) => (
               <div class:list={['col', { ours: m.ours }]}>
-                <p class="mname">{m.name}{m.ours && <span class="tag">this paper</span>}</p>
+                <p class="mname">{m.name}{m.ours && <span class="tag">{Astro.props.tag ?? 'this paper'}</span>}</p>
                 <div class="panels">
                   {m.panels.map((p, i) => {
                     const src = img(p);
@@ -58,7 +62,13 @@ const table = (t: NonNullable<Comparison['table']>) => {
             ))}
           </div>
         )}
-        {c.methods && c.rows && <p class="rows">{rowsLine(c.rows, c.layout)}</p>}
+        {c.methods && c.rows && rowsLine(c.rows, c.layout) && <p class="rows">{rowsLine(c.rows, c.layout)}</p>}
+        {c.legend && (
+          <p class="legend">
+            <span>{c.legend.title}</span>
+            {c.legend.items.map((it) => <span class="key"><i style={`background: ${it.color}`} />{it.label}</span>)}
+          </p>
+        )}
         {c.methods && c.table && <Fragment set:html={table(c.table)} />}
 
         {c.figures && (
@@ -99,6 +109,9 @@ const table = (t: NonNullable<Comparison['table']>) => {
   .panel :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; }
   .mnote { margin: .6rem 0 0; font-size: .82rem; color: var(--faint); }
   .rows { margin: .8rem 0 0; font-size: .82rem; color: var(--faint); }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin: .8rem 0 0; font-size: .82rem; color: var(--faint); }
+  .key { display: inline-flex; align-items: center; gap: .35rem; color: var(--text); }
+  .key i { width: .75rem; height: .75rem; border-radius: 2px; }
   /* One method per row, its panels side by side and vertically centred */
   .grid.byrow { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
   .grid.byrow .panels { grid-template-columns: repeat(var(--r), minmax(0, 1fr)); align-items: center; }
