@@ -18,6 +18,8 @@ export interface Paper {
   arxiv?: string;
   abbr?: string;
   note?: string;
+  /** The journal special issue the paper appeared in, e.g. AI+Design */
+  specialIssue?: string;
   selected: boolean;
   abstract?: string;
   /** Clean BibTeX for citing: the standard fields only, as written in papers.bib */
@@ -25,7 +27,7 @@ export interface Paper {
 }
 
 // Fields that are site bookkeeping (al-folio and ours), not part of a citation
-const SITE_FIELDS = new Set(['abstract', 'selected', 'abbr', 'bibtex_show', 'preview', 'pdf', 'pdfversion', 'html', 'arxiv']);
+const SITE_FIELDS = new Set(['abstract', 'selected', 'abbr', 'bibtex_show', 'preview', 'pdf', 'pdfversion', 'html', 'arxiv', 'specialissue']);
 
 const ACCENTS: Record<string, Record<string, string>> = {
   "'": { e: 'é', a: 'á', i: 'í', o: 'ó', u: 'ú', E: 'É' },
@@ -101,6 +103,7 @@ export function parseBib(src: string): Paper[] {
       arxiv: fields.arxiv,
       abbr: fields.abbr,
       note: fields.note ? delatex(fields.note) : undefined,
+      specialIssue: fields.specialissue ? delatex(fields.specialissue) : undefined,
       selected: fields.selected === 'true',
       abstract: fields.abstract ? delatex(fields.abstract) : undefined,
       pdfVersion: fields.pdfversion,

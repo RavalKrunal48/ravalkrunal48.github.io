@@ -95,7 +95,7 @@ const sections = [
         <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
       ))}
     </p>
-    <p class="venue"><em>{isThesis ? `PhD thesis, ${school}` : p.venue}</em>{p.volume && ` ${p.volume}`}{p.pages && `:${p.pages}`}{` (${p.year})`}</p>
+    <p class="venue"><em>{isThesis ? `PhD thesis, ${school}` : p.venue}</em>{p.volume && ` ${p.volume}`}{p.pages && `:${p.pages}`}{` (${p.year})`}{p.specialIssue && <>{' '}·&nbsp;{p.specialIssue} special issue</>}</p>
 
     <p class="plinks">
       {doiUrl && <a href={doiUrl} target="_blank" rel="noopener noreferrer">DOI</a>}

@@ -170,7 +170,7 @@ export const projects: Project[] = [
     title: 'Adaptive spline surfaces from scattered point clouds',
     year: '2025',
     summary:
-      'Data-driven anisotropic refinement of LR B-splines that places detail where the data needs it, implemented in G+Smo. Published in Computer-Aided Design (2026).',
+      'Data-driven anisotropic refinement of LR B-splines that places detail where the data needs it, implemented in G+Smo. Published in the AI+Design special issue of Computer-Aided Design (2026).',
     tags: ['LR B-splines', 'C++', 'Point clouds'],
   },
   {
@@ -237,6 +237,6 @@ export const awards = [
   { year: 'Sep 2024', title: 'CIME grant, summer school on High-Dimensional Approximation: From Theoretical Foundations to Machine Learning and PDEs', href: 'https://www.mat.uniroma2.it/~speleers/cime2024/' },
   { year: 'Nov 2023 – Nov 2024', title: 'Research grant, Italian Research Center on HPC, Big Data and Quantum Computing', href: 'https://www.supercomputing-icsc.it/en/spoke-6-multiscale-modelling-engineering-applications-2/' },
   { year: 'Jul 2023', title: 'SIAM travel award, Conference on Computational Geometric Design' },
-  { year: 'Nov 2020 – Oct 2023', title: 'LearninG, pRocessing, And oPtimising shapES (GRAPES) PhD Fellowship: Marie Skłodowska-Curie Innovative Training Network, funded by the European Commission', href: 'http://grapes-network.eu/' },
+  { year: 'Nov 2020 – Oct 2023', title: 'Learning, processing and optimising shapes (GRAPES) PhD Fellowship: Marie Skłodowska-Curie Innovative Training Network, funded by the European Commission', href: 'http://grapes-network.eu/' },
   { year: 'Jul – Sep 2020', title: 'Research grant, Institute for Structural Mechanics, Ruhr University Bochum' },
 ];
