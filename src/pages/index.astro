@@ -56,7 +56,7 @@ const sections = [
               {logo(e.logo) && <Image class="e-logo" src={logo(e.logo)!} alt="" width={56} height={56} densities={[1, 2]} />}
               <div>
                 <h3 class="e-title">{e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer">{e.org}</a> : e.org}</h3>
-                <p class="e-sub">{e.title}{e.grade && <>{' '}<span class="grade"><span class="dot">· </span>{e.grade}</span></>}</p>
+                <p class="e-sub">{e.title}</p>
                 <p class="e-meta"><span class="k">Thesis</span> {e.thesis}</p>
                 {e.advisors.length > 0 && <p class="e-meta"><span class="k">{e.advisors.length > 1 ? 'Advisors' : 'Advisor'}</span> <People list={e.advisors} /></p>}
               </div>
@@ -204,8 +204,6 @@ const sections = [
   .e-title a { transition: color .15s; }
   .e-title a:hover { color: var(--accent); }
   .e-sub { margin: .2rem 0 0; font-size: 1.04rem; font-weight: 500; color: var(--accent); }
-  .grade { color: var(--muted); font-weight: 400; white-space: nowrap; }
-  @media (max-width: 639.98px) { .grade { display: block; } .grade .dot { display: none; } }
   .e-meta { margin: .3rem 0 0; font-size: .92rem; color: var(--muted); }
   .e-date { margin: 0; text-align: right; font-size: .92rem; font-weight: 600; line-height: 1.6; color: var(--accent2); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .e-date span { display: block; }

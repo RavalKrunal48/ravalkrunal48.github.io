@@ -129,7 +129,6 @@ export const education = [
     org: 'Ruhr University Bochum, Germany',
     logo: 'rub',
     url: 'https://www.ruhr-uni-bochum.de/en',
-    grade: 'Grade 1.2 (German scale)',
     thesis: 'An isogeometric approach for tunnel engineering simulation',
     advisors: [
       { name: 'Hoang-Giang Bui', href: 'https://www.hereon.de/institutes/material_systems_modeling/continuum_simulation/team/110078/index.php.en' },
@@ -142,7 +141,6 @@ export const education = [
     org: 'Gujarat Technological University, India',
     logo: 'gtu',
     url: 'https://www.gtu.ac.in/',
-    grade: 'CGPA 9.1/10',
     thesis: 'Analysis of a tunnel kiln to improve thermal efficiency',
     advisors: [] as Person[],
   },
