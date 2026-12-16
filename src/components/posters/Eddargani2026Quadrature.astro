@@ -1,0 +1,153 @@
+---
+// Poster for Eddargani, Manni, Raval, Speleers, "Accurate quadrature rules based on Tchebycheffian splines and their
+// use in IGA" (in preparation; the draft is not on the site). One picture, drawn from the draft's vector graphics
+// (scripts/posters/eddargani_figures.py): Fig. 2, quadratic splines need fewer optimal nodes as they get smoother,
+// then Fig. 3 with Table 1, the optimal nodes and weights the paper computes for Tchebycheffian spline spaces.
+// Two compositions: landscape, and portrait for narrow screens.
+import figs from '../../assets/posters/eddargani2026quadrature/figures.json';
+
+type Curve = { c: string; p: number[][] };
+type Panel = { curves: Curve[]; nodes: number[] | number[][]; panel?: string };
+const fig2 = figs.fig2 as Panel[];
+const fig3 = figs.fig3 as Panel[];
+const f1 = (v: number) => +v.toFixed(1);
+
+// A panel's curves, nodes and knot ticks in the box (x, y, w, h); data live in the unit square, y up
+const draw = (pan: Panel, x: number, y: number, w: number, h: number, knots: number[]) => {
+  const X = (u: number) => f1(x + u * w), Y = (v: number) => f1(y + h - v * h);
+  return {
+    curves: pan.curves.map((c) => ({ c: c.c, d: 'M' + c.p.map(([u, v]) => `${X(u)} ${Y(v)}`).join('L') })),
+    // Fig. 2 nodes lie on the axis; Fig. 3 nodes sit at their weight, as triangles
+    dots: typeof pan.nodes[0] === 'number' ? (pan.nodes as number[]).map((t) => [X(t), Y(0)]) : [],
+    tris: typeof pan.nodes[0] !== 'number'
+      ? (pan.nodes as number[][]).map(([t, wt]) => { const a = X(t), b = Y(wt), s = 5.4; return `M${a} ${f1(b - s)}L${f1(a + s * 0.95)} ${f1(b + s * 0.65)}L${f1(a - s * 0.95)} ${f1(b + s * 0.65)}Z`; })
+      : [],
+    axis: `M${x} ${Y(0)}H${x + w}`,
+    ticks: knots.map((k) => `M${X(k)} ${Y(0)}v3.5`).join(''),
+  };
+};
+
+const smooth = [
+  { name: 'discontinuous', nodes: '4 nodes' },
+  { name: 'continuous', nodes: '3 nodes' },
+  { name: 'maximally smooth', nodes: '2 nodes' },
+];
+const knots3 = [0.2, 0.4, 0.6, 0.8];
+
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 9) => {
+  const L = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / L, dy = (y2 - y1) / L, w = s * 0.4;
+  return {
+    line: `M${x1} ${y1}L${f1(x2 - dx * s * 0.8)} ${f1(y2 - dy * s * 0.8)}`,
+    head: `M${x2} ${y2}L${f1(x2 - dx * s - dy * w)} ${f1(y2 - dy * s + dx * w)}L${f1(x2 - dx * s * 0.72)} ${f1(y2 - dy * s * 0.72)}L${f1(x2 - dx * s + dy * w)} ${f1(y2 - dy * s - dx * w)}Z`,
+  };
+};
+
+// Landscape: Fig. 2 panels on the left, Fig. 3 panels on the right
+const W2 = { x: [0, 148, 296], w: 118, top: 44, h: 80 };
+const W3 = { x: [484, 646, 808], w: [148, 148, 192], top: 44, h: 112 };
+const w2 = fig2.map((p, i) => draw(p, W2.x[i], W2.top, W2.w, W2.h, [0.5]));
+const w3 = fig3.map((p, i) => draw(p, W3.x[i], W3.top, W3.w[i], W3.h, knots3));
+const aW = [arrow(124, 84, 142, 84, 7), arrow(272, 84, 290, 84, 7), arrow(432, 100, 468, 100)];
+// Portrait: Fig. 2 in a row, Fig. 3 stacked
+const T2 = { x: [0, 141, 282], w: 118, top: 38, h: 74 };
+const T3 = { top: (i: number) => 236 + i * 136, h: 96 };
+const t2 = fig2.map((p, i) => draw(p, T2.x[i], T2.top, T2.w, T2.h, [0.5]));
+const t3 = fig3.map((p, i) => draw(p, 0, T3.top(i), 400, T3.h, knots3));
+const aT = [arrow(121, 75, 137, 75, 7), arrow(262, 75, 278, 75, 7), arrow(200, 170, 200, 198)];
+
+const summary = 'Poster. Quadratic splines on two elements: the optimal quadrature rule needs four nodes for discontinuous splines, three for continuous and two for maximally smooth ones. Then the optimal nodes and weights computed in the paper for three Tchebycheffian spline spaces on the knots 0, 0.2, 0.4, 0.6, 0.8, 1: span{1, x, x², x³}, span{1, e^20x, e^-20x} and span{1, e^2x, e^-2x, cos x, sin x}.';
+---
+<figure class="poster">
+  {/* ------------------------------------------------ landscape ------------------------------------------------ */}
+  <svg class="wide" viewBox="0 0 1000 206" role="img" aria-label={summary}>
+    {aW.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+    {/* Fig. 2: quadratic splines, knot at 1/2 */}
+    {w2.map((g, i) => (
+      <g>
+        <text class="t sm" x={W2.x[i]} y="28">{smooth[i].name}</text>
+        {g.curves.map((c) => <path class="curve" d={c.d} stroke={c.c} />)}
+        <path class="axis" d={g.axis} /><path class="axis" d={g.ticks} />
+        {g.dots.map(([x, y]) => <circle class="node" cx={x} cy={y} r="3.1" />)}
+        <text class="t xs m" x={W2.x[i] + W2.w / 2} y={W2.top + W2.h + 22} text-anchor="middle">{smooth[i].nodes}</text>
+      </g>
+    ))}
+
+    {/* Fig. 3 and Table 1: Tchebycheffian spline spaces on the knots 0, 0.2, ..., 1 */}
+    {w3.map((g, i) => (
+      <g>
+        <text class="t sm" x={W3.x[i]} y="28">
+          {fig3[i].panel === 'a' && <>span{'{'}1, x<tspan class="sup" dy="-5">2</tspan><tspan dy="5">, x</tspan><tspan class="sup" dy="-5">3</tspan><tspan dy="5">{'}'}</tspan></>}
+          {fig3[i].panel === 'b' && <>span{'{'}1, e<tspan class="sup" dy="-5">20x</tspan><tspan dy="5">, e</tspan><tspan class="sup" dy="-5">−20x</tspan><tspan dy="5">{'}'}</tspan></>}
+          {fig3[i].panel === 'c' && <>span{'{'}1, e<tspan class="sup" dy="-5">2x</tspan><tspan dy="5">, e</tspan><tspan class="sup" dy="-5">−2x</tspan><tspan dy="5">, cos x, sin x{'}'}</tspan></>}
+        </text>
+        {g.curves.map((c) => <path class="curve" d={c.d} stroke={c.c} />)}
+        <path class="axis" d={g.axis} /><path class="axis" d={g.ticks} />
+        {g.tris.map((d) => <path class="node" d={d} />)}
+      </g>
+    ))}
+
+    {/* subcaptions */}
+    <text class="t cap" x="207" y="198" text-anchor="middle">smoother splines need fewer nodes</text>
+    <text class="t cap" x="742" y="198" text-anchor="middle">optimal nodes and weights for Tchebycheffian splines</text>
+  </svg>
+
+  {/* ------------------------------------------------ portrait ------------------------------------------------- */}
+  <svg class="tall" viewBox="0 0 400 646" role="img" aria-label={summary}>
+    {aT.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+    {t2.map((g, i) => (
+      <g>
+        <text class="t xs" x={T2.x[i]} y="24">{smooth[i].name}</text>
+        {g.curves.map((c) => <path class="curve" d={c.d} stroke={c.c} />)}
+        <path class="axis" d={g.axis} /><path class="axis" d={g.ticks} />
+        {g.dots.map(([x, y]) => <circle class="node" cx={x} cy={y} r="2.8" />)}
+        <text class="t xs m" x={T2.x[i] + T2.w / 2} y={T2.top + T2.h + 20} text-anchor="middle">{smooth[i].nodes}</text>
+      </g>
+    ))}
+    <text class="t cap" x="200" y="156" text-anchor="middle">smoother splines need fewer nodes</text>
+
+    {t3.map((g, i) => (
+      <g>
+        <text class="t sm" x="0" y={T3.top(i) - 14}>
+          {fig3[i].panel === 'a' && <>span{'{'}1, x<tspan class="sup" dy="-5">2</tspan><tspan dy="5">, x</tspan><tspan class="sup" dy="-5">3</tspan><tspan dy="5">{'}'}</tspan></>}
+          {fig3[i].panel === 'b' && <>span{'{'}1, e<tspan class="sup" dy="-5">20x</tspan><tspan dy="5">, e</tspan><tspan class="sup" dy="-5">−20x</tspan><tspan dy="5">{'}'}</tspan></>}
+          {fig3[i].panel === 'c' && <>span{'{'}1, e<tspan class="sup" dy="-5">2x</tspan><tspan dy="5">, e</tspan><tspan class="sup" dy="-5">−2x</tspan><tspan dy="5">, cos x, sin x{'}'}</tspan></>}
+        </text>
+        {g.curves.map((c) => <path class="curve" d={c.d} stroke={c.c} />)}
+        <path class="axis" d={g.axis} /><path class="axis" d={g.ticks} />
+        {g.tris.map((d) => <path class="node" d={d} />)}
+      </g>
+    ))}
+    <text class="t cap" x="200" y="638" text-anchor="middle">optimal nodes and weights for Tchebycheffian splines</text>
+  </svg>
+
+  <figcaption>Figs. 2 and 3 and Table 1 of the draft. Quadratic splines on two elements: the dots are the nodes of the
+    optimal quadrature rule, four for discontinuous splines down to two for maximally smooth ones. Three Tchebycheffian
+    spline spaces on the knots 0, 0.2, …, 1, with their TB-spline bases: each triangle is a node of the optimal rule
+    computed by the paper's Newton algorithm, drawn at the height of its weight.</figcaption>
+</figure>
+
+<style>
+  .poster { container-type: inline-size; margin: 1.6rem 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  @container (max-width: 739.98px) {
+    .wide { display: none; }
+    .tall { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  figcaption { margin: .9rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--faint); }
+
+  .t { font-family: var(--sans); font-size: 14.5px; font-weight: 500; fill: var(--text); }
+  .sm { font-size: 13px; }
+  .xs { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .sup { font-size: 9px; }
+  .cap { font-size: 14px; font-weight: 450; fill: var(--muted); }
+  .m { fill: var(--muted); }
+
+  .curve { fill: none; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; opacity: .75; }
+  .axis { fill: none; stroke: var(--muted); stroke-width: 1; }
+  .node { fill: var(--accent); stroke: var(--bg); stroke-width: 1.4; paint-order: stroke; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .arrow-head { fill: var(--muted); }
+</style>

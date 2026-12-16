@@ -146,15 +146,6 @@ export const education = [
   },
 ];
 
-export const skills = [
-  { group: 'Programming', items: 'C++, Python, MATLAB' },
-  { group: 'Parallel & HPC', items: 'OpenMP, MPI, SLURM' },
-  { group: 'Geometry & CAD', items: 'B-rep modelling, B-splines and NURBS, LR and hierarchical splines, surface reconstruction, point-cloud registration (ICP, RANSAC, FGR), OpenCASCADE / pythonOCC, SolidWorks API, Rhino, Creo, AutoCAD' },
-  { group: 'Simulation / CAE', items: 'Isogeometric analysis, finite element method, PDEs (heat transfer, fluid flow, linear elasticity), adaptive mesh refinement, Kratos Multiphysics, G+Smo, Abaqus' },
-  { group: 'Machine learning', items: 'PyTorch, NumPy, SciPy, geometric deep learning, vision-language models in production pipelines, evaluation design and A/B testing' },
-  { group: 'Tools', items: 'Git, VS Code, Linux, automated testing' },
-];
-
 export interface Project {
   slug?: string; // has its own page when set
   title: string;
