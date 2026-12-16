@@ -54,8 +54,10 @@ const jsonLd = isHome
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
       try {
-        // light by default, whatever the system setting; dark only if the visitor chose it with the toggle
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        // Every visit opens in light mode, whatever the system setting. Dark mode lasts only for the
+        // tab session in which the visitor chose it; the old saved choice is cleared.
+        localStorage.removeItem('theme');
+        if (sessionStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
     </script>
     <slot name="head" />
@@ -69,7 +71,7 @@ const jsonLd = isHome
           const root = document.documentElement;
           const dark = root.dataset.theme === 'dark';
           root.dataset.theme = dark ? 'light' : 'dark';
-          try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+          try { sessionStorage.setItem('theme', root.dataset.theme); } catch (e) {}
         }),
       );
     </script>
