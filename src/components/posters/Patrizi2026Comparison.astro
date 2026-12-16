@@ -1,0 +1,237 @@
+---
+// Poster for Patrizi, Raval, Manni, Speleers, "Comparison of refinement strategies for LR B-splines: Local linear
+// independence and shape regularity" (under review, CMAME). One picture: the paper's case study 2 (Poisson problem
+// with multiple internal layers) refined by the three strategies, Fig. 16 meshes coloured by chunkiness, the
+// properties of Table 1, and the Fig. 17 convergence curves; below, the linear dependence of case study 0 (Fig. 11).
+// Assets come from the manuscript (scripts/posters/patrizi2026_figures.py). Two compositions: landscape, and
+// portrait for narrow screens.
+import { getImage } from 'astro:assets';
+import figs from '../../assets/posters/raval2024linindeplr/figures.json';
+import solutionPng from '../../assets/posters/raval2024linindeplr/cs2-solution.png';
+import structuredPng from '../../assets/posters/raval2024linindeplr/cs2-structured.png';
+import n2s2Png from '../../assets/posters/raval2024linindeplr/cs2-n2s2.png';
+import egPng from '../../assets/posters/raval2024linindeplr/cs2-eg.png';
+import depAPng from '../../assets/posters/raval2024linindeplr/cs0-dependent-a.png';
+import depBPng from '../../assets/posters/raval2024linindeplr/cs0-dependent-b.png';
+
+const web = async (src: typeof solutionPng) => (await getImage({ src, width: 480, format: 'webp' })).src;
+const solution = await web(solutionPng);
+const depA = await web(depAPng);
+const depB = await web(depBPng);
+const f1 = (v: number) => +v.toFixed(1);
+
+// The three strategies in the order of Table 1, with their Fig. 16 mesh, dof, Fig. 17 curve colour and Table 1 row
+const strategies = [
+  { key: 'structured', name: 'structured', img: await web(structuredPng), dof: '154,348', colour: '#d95319', props: [false, true, false] },
+  { key: 'n2s2', name: 'N2S2', img: await web(n2s2Png), dof: '222,302', colour: '#4dbeee', props: [true, false, false] },
+  { key: 'eg', name: 'effective grading', img: await web(egPng), dof: '146,960', colour: '#77ac30', props: [true, true, true] },
+];
+const propNames = ['locally linearly independent', 'shape regular', 'graded'];
+const curves = figs.convergence as Record<string, number[][]>;
+const stops = figs.colorbar as [number, string][];
+
+// Chunkiness colour bar: linear in sigma from 2√2 to 2√257 (as in the paper's figures)
+const sig = (n: number) => 2 * Math.sqrt(n);
+const tOf = (n: number) => (sig(n) - sig(2)) / (sig(257) - sig(2));
+const ticks = [2, 5, 17, 65, 257];
+
+// "2√n" drawn with a vector radical (the site's Inter subset has no √): text "2", radical, digits under a bar
+const radical = (x: number, y: number, n: number, s: number, anchor: 'start' | 'middle' | 'end') => {
+  const dw = 0.58 * s, inner = String(n).length * dw, w = dw + 0.5 * s + inner;
+  const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+  const a = x0 + dw + 0.02 * s;
+  const d = `M${f1(a)} ${f1(y - 0.34 * s)}L${f1(a + 0.11 * s)} ${f1(y - 0.4 * s)}L${f1(a + 0.25 * s)} ${f1(y + 0.03 * s)}L${f1(a + 0.44 * s)} ${f1(y - 0.83 * s)}H${f1(a + 0.48 * s + inner)}`;
+  return { x0, xi: a + 0.47 * s, d };
+};
+
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 9) => {
+  const L = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / L, dy = (y2 - y1) / L, w = s * 0.4;
+  return {
+    line: `M${x1} ${y1}L${f1(x2 - dx * s * 0.8)} ${f1(y2 - dy * s * 0.8)}`,
+    head: `M${x2} ${y2}L${f1(x2 - dx * s - dy * w)} ${f1(y2 - dy * s + dx * w)}L${f1(x2 - dx * s * 0.72)} ${f1(y2 - dy * s * 0.72)}L${f1(x2 - dx * s + dy * w)} ${f1(y2 - dy * s - dx * w)}Z`,
+  };
+};
+
+// Fig. 17 redrawn in the plot box (x, y, w, h): log10 dof 2.4..5.35, log10 error -5.2..1.3
+const plot = (x: number, y: number, w: number, h: number) => {
+  const X = (v: number) => f1(x + ((v - 2.4) / (5.35 - 2.4)) * w);
+  const Y = (v: number) => f1(y + h - ((v + 5.2) / (1.3 + 5.2)) * h);
+  return {
+    X, Y,
+    lines: strategies.map((s) => ({ colour: s.colour, d: 'M' + curves[s.key].map(([a, b]) => `${X(a)} ${Y(b)}`).join('L'), pts: curves[s.key].map(([a, b]) => [X(a), Y(b)]) })),
+    xt: [3, 4, 5], yt: [1, -1, -3, -5], grid: [1, 0, -1, -2, -3, -4, -5],
+  };
+};
+
+// Landscape geometry
+const W = { a: 0, mx: [196, 372, 548], ms: 158, top: 44, px: 795, pw: 195, bar: [196, 706] as const };
+const pW = plot(W.px, W.top, W.pw, W.ms);
+const aW = [arrow(158, 123, 186, 123), arrow(716, 123, 750, 123)];
+// Portrait geometry
+const T = { mx: [14, 140, 266], ms: 120, bar: [14, 386] as const };
+const pT = plot(62, 610, 318, 170);
+const aT = [arrow(200, 206, 200, 232), arrow(200, 560, 200, 586)];
+
+const summary = 'Poster. A Poisson problem with two circular layers and a sharp internal layer is solved with LR B-splines refined by three strategies. Structured refinement: 154,348 degrees of freedom, square boxes, but no guarantee of linear independence. N2S2: 222,302, locally linearly independent but with narrow boxes. Effective grading: 146,960, locally linearly independent, shape regular and graded. The maximum error falls in the same way for all three. Below: with bidegree 4, structured refinement produced 348 LR B-splines in a spline space of dimension 346, so two of them are combinations of the others.';
+---
+<figure class="poster">
+  {/* ------------------------------------------------ landscape ------------------------------------------------ */}
+  <svg class="wide" viewBox="0 0 1000 590" role="img" aria-label={summary}>
+    <defs>
+      <linearGradient id="chunk-w" x1="0" x2="1" y1="0" y2="0">
+        {stops.map(([t, c]) => <stop offset={String(t)} stop-color={c} />)}
+      </linearGradient>
+    </defs>
+    {aW.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+    {/* the problem */}
+    <text class="t" x="0" y="30">Poisson problem</text>
+    <image href={solution} x="0" y={W.top} width="150" height="150" />
+
+    {/* three strategies */}
+    {strategies.map((s, i) => (
+      <g>
+        <path d={`M${W.mx[i]} 25H${W.mx[i] + 14}`} stroke={s.colour} stroke-width="2.4" />
+        <text class="t" x={W.mx[i] + 20} y="30">
+          {s.key === 'n2s2' ? <>N<tspan class="sub" dy="3">2</tspan><tspan dy="-3">S</tspan><tspan class="sub" dy="3">2</tspan></> : s.name}
+        </text>
+        <image href={s.img} x={W.mx[i]} y={W.top} width={W.ms} height={W.ms} />
+        <text class="t sm" x={W.mx[i] + W.ms / 2} y="222" text-anchor="middle">{s.dof} dof</text>
+        {s.props.map((ok, r) => <circle class:list={['dot', { off: !ok }]} cx={W.mx[i] + W.ms / 2} cy={243 + r * 18} r="4.2" />)}
+      </g>
+    ))}
+    {propNames.map((n, r) => <text class="t sm m" x="184" y={247 + r * 18} text-anchor="end">{n}</text>)}
+
+    {/* chunkiness colour bar */}
+    <text class="t sm m" x="184" y="314" text-anchor="end">box chunkiness</text>
+    <rect x={W.bar[0]} y="305" width={W.bar[1] - W.bar[0]} height="8" fill="url(#chunk-w)" />
+    {ticks.map((n, i) => {
+      const x = W.bar[0] + tOf(n) * (W.bar[1] - W.bar[0]);
+      const anchor = i === 0 ? 'end' : i === 1 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle';
+      const r = radical(i === 0 ? x + 3 : i === 1 ? x - 3 : x, 330, n, 11.5, anchor);
+      return (<g>
+        <path class="tick" d={`M${f1(x)} 313v4`} />
+        <text class="t xs m" x={f1(r.x0)} y="330">2</text><path class="rad" d={r.d} /><text class="t xs m" x={f1(r.xi)} y="330">{n}</text>
+      </g>);
+    })}
+
+    {/* accuracy: Fig. 17 */}
+    <text class="t" x={W.px} y="30">max. error</text>
+    {pW.grid.map((v) => <path class="grid" d={`M${W.px} ${pW.Y(v)}H${W.px + W.pw}`} />)}
+    <path class="axis" d={`M${W.px} ${W.top}V${W.top + W.ms}H${W.px + W.pw}`} />
+    {pW.yt.map((v) => <text class="t xs m" x={W.px - 5} y={pW.Y(v) + 4} text-anchor="end">10<tspan class="sup" dy="-5">{v < 0 ? `−${-v}` : v}</tspan></text>)}
+    {pW.xt.map((v) => <text class="t xs m" x={pW.X(v)} y={W.top + W.ms + 16} text-anchor="middle">10<tspan class="sup" dy="-5">{v}</tspan></text>)}
+    {pW.lines.map((l) => (<g><path class="curve" d={l.d} stroke={l.colour} />{l.pts.map(([x, y]) => <circle cx={x} cy={y} r="1.6" fill={l.colour} />)}</g>))}
+    <text class="t sm m" x={W.px + W.pw / 2} y="236" text-anchor="middle">degrees of freedom</text>
+
+    {/* subcaptions */}
+    <text class="t cap" x="75" y="372" text-anchor="middle">exact solution</text>
+    <text class="t cap" x="451" y="372" text-anchor="middle">final LR meshes, three refinement strategies</text>
+    <text class="t cap" x={W.px + W.pw / 2} y="372" text-anchor="middle">similar accuracy</text>
+
+    {/* linear dependence: case study 0 */}
+    <path class="rule" d="M0 398H1000" />
+    <image href={depA} x="0" y="424" width="146" height="146" />
+    <image href={depB} x="156" y="424" width="146" height="146" />
+    <text class="t" x="330" y="450">structured refinement can lose linear independence</text>
+    <text class="t sm m" x="330" y="474">bidegree (4, 4): 348 LR B-splines in a spline space of dimension 346</text>
+    <text class="t sm m" x="330" y="494">red: the supports of the two that are combinations of the others</text>
+  </svg>
+
+  {/* ------------------------------------------------ portrait ------------------------------------------------- */}
+  <svg class="tall" viewBox="0 0 400 1150" role="img" aria-label={summary}>
+    <defs>
+      <linearGradient id="chunk-t" x1="0" x2="1" y1="0" y2="0">
+        {stops.map(([t, c]) => <stop offset={String(t)} stop-color={c} />)}
+      </linearGradient>
+    </defs>
+    {aT.map((a) => (<><path class="arrow" d={a.line} /><path class="arrow-head" d={a.head} /></>))}
+
+    <text class="t" x="200" y="24" text-anchor="middle">Poisson problem</text>
+    <image href={solution} x="130" y="36" width="140" height="140" />
+    <text class="t cap" x="200" y="196" text-anchor="middle">exact solution</text>
+
+    {strategies.map((s, i) => (
+      <g>
+        <path d={`M${T.mx[i]} 250H${T.mx[i] + 10}`} stroke={s.colour} stroke-width="2.4" />
+        <text class="t sm" x={T.mx[i] + 14} y="254">
+          {s.key === 'n2s2' ? <>N<tspan class="sub" dy="3">2</tspan><tspan dy="-3">S</tspan><tspan class="sub" dy="3">2</tspan></> : s.name}
+        </text>
+        <image href={s.img} x={T.mx[i]} y="262" width={T.ms} height={T.ms} />
+        <text class="t xs" x={T.mx[i] + T.ms / 2} y="398" text-anchor="middle">{s.dof} dof</text>
+        <text class="t xs m" x={[262, 314, 362][i]} y="424" text-anchor="middle">
+          {s.key === 'n2s2' ? <>N<tspan class="sub" dy="3">2</tspan><tspan dy="-3">S</tspan><tspan class="sub" dy="3">2</tspan></> : s.key === 'eg' ? 'EG' : s.name}
+        </text>
+        {s.props.map((ok, r) => <circle class:list={['dot', { off: !ok }]} cx={[262, 314, 362][i]} cy={438 + r * 17} r="4" />)}
+      </g>
+    ))}
+    {propNames.map((n, r) => <text class="t xs m" x="14" y={442 + r * 17}>{n}</text>)}
+
+    <text class="t xs m" x="14" y="500">box chunkiness</text>
+    <rect x={T.bar[0]} y="506" width={T.bar[1] - T.bar[0]} height="8" fill="url(#chunk-t)" />
+    {ticks.map((n, i) => {
+      const x = T.bar[0] + tOf(n) * (T.bar[1] - T.bar[0]);
+      const anchor = i === 0 ? 'start' : i === 1 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle';
+      const r = radical(i === 1 ? x + 3 : x, 530, n, 11, anchor);
+      return (<g>
+        <path class="tick" d={`M${f1(x)} 514v4`} />
+        <text class="t xs m" x={f1(r.x0)} y="530">2</text><path class="rad" d={r.d} /><text class="t xs m" x={f1(r.xi)} y="530">{n}</text>
+      </g>);
+    })}
+    <text class="t cap" x="200" y="552" text-anchor="middle">final LR meshes, three refinement strategies</text>
+
+    <text class="t" x="62" y="600">max. error</text>
+    {pT.grid.map((v) => <path class="grid" d={`M62 ${pT.Y(v)}H380`} />)}
+    <path class="axis" d="M62 610V780H380" />
+    {pT.yt.map((v) => <text class="t xs m" x="57" y={pT.Y(v) + 4} text-anchor="end">10<tspan class="sup" dy="-5">{v < 0 ? `−${-v}` : v}</tspan></text>)}
+    {pT.xt.map((v) => <text class="t xs m" x={pT.X(v)} y="796" text-anchor="middle">10<tspan class="sup" dy="-5">{v}</tspan></text>)}
+    {pT.lines.map((l) => (<g><path class="curve" d={l.d} stroke={l.colour} />{l.pts.map(([x, y]) => <circle cx={x} cy={y} r="1.6" fill={l.colour} />)}</g>))}
+    <text class="t sm m" x="221" y="816" text-anchor="middle">degrees of freedom</text>
+    <text class="t cap" x="200" y="842" text-anchor="middle">similar accuracy</text>
+
+    <path class="rule" d="M0 864H400" />
+    <text class="t sm" x="200" y="890" text-anchor="middle">structured refinement can lose linear independence</text>
+    <image href={depA} x="14" y="902" width="180" height="180" />
+    <image href={depB} x="206" y="902" width="180" height="180" />
+    <text class="t xs m" x="200" y="1106" text-anchor="middle">bidegree (4, 4): 348 LR B-splines in a spline space of dimension 346</text>
+    <text class="t xs m" x="200" y="1124" text-anchor="middle">red: the supports of the two that are combinations of the others</text>
+  </svg>
+  <figcaption>
+    Case study 2 of the paper: a Poisson problem with two circular layers and a sharp internal layer, bi-quadratic
+    LR B-splines refined until the finest mesh spacing reaches h = 1/2<sup>11</sup>. Meshes, degrees of freedom and errors are the
+    paper's (Figs. 15–17), and the dots are its Table 1. Box colours give the chunkiness: 2√2 for squares, 2√5 for 2 : 1
+    rectangles, more for narrower boxes; N<sub>2</sub>S<sub>2</sub> reaches 2√257 here. Bottom: case study 0 (Fig. 11),
+    bidegree (4, 4), where structured refinement gave 348 LR B-splines in a spline space of dimension 346; red marks
+    the supports of the two that are combinations of the others.
+  </figcaption>
+</figure>
+
+<style>
+  .poster { container-type: inline-size; margin: 1.6rem 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tall { display: none; }
+  @container (max-width: 739.98px) {
+    .wide { display: none; }
+    .tall { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  figcaption { margin: .9rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--faint); }
+
+  .t { font-family: var(--sans); font-size: 14.5px; font-weight: 500; fill: var(--text); }
+  .sm { font-size: 12.5px; }
+  .xs { font-size: 11px; font-variant-numeric: tabular-nums; }
+  .sub { font-size: 9.5px; }
+  .sup { font-size: 8.5px; }
+  .cap { font-size: 14px; font-weight: 450; fill: var(--muted); }
+  .m { fill: var(--muted); }
+
+  .dot { fill: var(--accent); }
+  .dot.off { fill: none; stroke: var(--faint); stroke-width: 1.2; }
+  .tick { stroke: var(--muted); stroke-width: 1; }
+  .rad { fill: none; stroke: var(--muted); stroke-width: .8; stroke-linejoin: round; }
+  .grid { stroke: var(--line); stroke-width: .8; }
+  .axis { fill: none; stroke: var(--muted); stroke-width: 1; }
+  .curve { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+  .rule { stroke: var(--line); stroke-width: 1; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .arrow-head { fill: var(--muted); }
+</style>

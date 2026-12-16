@@ -1,8 +1,9 @@
 ---
-// One page per published paper: details with small DOI / arXiv / PDF / BibTeX tabs, the abstract, the poster,
+// One page per paper (published, or under review): details with small DOI / arXiv / PDF / BibTeX tabs, the abstract, the poster,
 // and side-by-side comparisons with standard methods from the paper's own figures (src/data/comparisons.ts).
 // The head carries Google Scholar (Highwire) tags and ScholarlyArticle data so search engines can match
-// searches for the paper's title to this page and its PDF.
+// searches for the paper's title to this page and its PDF. A manuscript under review gets no Scholar tags
+// (they would announce it as published) and no BibTeX until it has a citable version.
 import Site from '../../layouts/Site.astro';
 import Poster from '../../components/Poster.astro';
 import Comparisons from '../../components/Comparisons.astro';
@@ -11,11 +12,11 @@ import { chapters } from '../../data/chapters';
 import { designed } from '../../components/posters';
 import { posters } from '../../data/posters';
 import { profile } from '../../data/profile';
-import { published, slug, pageUrl, pdfUrl, kind, type Paper } from '../../lib/papers';
+import { published, withPage, slug, pageUrl, pdfUrl, kind, isUnderReview, type Paper } from '../../lib/papers';
 import { hy, keep } from '../../lib/hyphenate';
 
 export function getStaticPaths() {
-  return published.map((p) => ({ params: { slug: slug(p) }, props: { p } }));
+  return withPage.map((p) => ({ params: { slug: slug(p) }, props: { p } }));
 }
 
 const { p } = Astro.props as { p: Paper };
@@ -24,6 +25,7 @@ const site = Astro.site!;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const isThesis = p.type === 'phdthesis';
+const inReview = isUnderReview(p);
 const school = isThesis ? p.venue?.replace(/^PhD thesis, /, '') : undefined;
 const pdf = pdfUrl(p);
 const pdfAbs = pdf && String(new URL(pdf, site));
@@ -34,7 +36,9 @@ const Flow = designed[p.key];
 const tiles = !Flow && !!posters[p.key];
 
 // Search snippet: who, where, when, then the start of the abstract, cut at a word near 200 characters
-const lead = `${kind(p)} by ${p.authors.join(', ')}. ${isThesis ? school : `${p.venue} ${p.volume ?? ''}`.trim()} (${p.year}).`;
+const lead = inReview
+  ? `Manuscript by ${p.authors.join(', ')}, under review at ${p.venue} (submitted ${p.year}).`
+  : `${kind(p)} by ${p.authors.join(', ')}. ${isThesis ? school : `${p.venue} ${p.volume ?? ''}`.trim()} (${p.year}).`;
 const rest = p.abstract ? ` ${p.abstract}` : '';
 const description = (lead + rest).length <= 200 ? lead + rest : (lead + rest).slice(0, 200).replace(/\s+\S*$/, '') + '…';
 
@@ -44,7 +48,7 @@ const jsonLd = {
   name: p.title,
   headline: p.title,
   url: pageAbs,
-  datePublished: String(p.year),
+  ...(inReview ? { creativeWorkStatus: 'Under review' } : { datePublished: String(p.year) }),
   author: p.authors.map((a) =>
     a === me ? { '@type': 'Person', '@id': `${site}#person`, name: a, url: String(site) } : { '@type': 'Person', name: a },
   ),
@@ -52,7 +56,7 @@ const jsonLd = {
   ...(doiUrl && { sameAs: doiUrl }),
   ...(isThesis
     ? { sourceOrganization: { '@type': 'CollegeOrUniversity', name: school } }
-    : { isPartOf: { '@type': 'Periodical', name: p.venue } }),
+    : inReview ? {} : { isPartOf: { '@type': 'Periodical', name: p.venue } }),
   ...(pdfAbs && { encoding: { '@type': 'MediaObject', contentUrl: pdfAbs, encodingFormat: 'application/pdf' } }),
 };
 
@@ -74,6 +78,7 @@ const sections = [
 >
   <Fragment slot="head">
     {/* Google Scholar reads these to index the paper and link to its free PDF */}
+    {!inReview && <>
     <meta name="citation_title" content={p.title} />
     {p.authors.map((a) => <meta name="citation_author" content={a} />)}
     <meta name="citation_publication_date" content={String(p.year)} />
@@ -84,6 +89,7 @@ const sections = [
     {isThesis && <meta name="citation_dissertation_institution" content={school} />}
     {pdfAbs && <meta name="citation_pdf_url" content={pdfAbs} />}
     <meta name="citation_abstract_html_url" content={pageAbs} />
+    </>}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
 
@@ -95,18 +101,18 @@ const sections = [
         <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
       ))}
     </p>
-    <p class="venue"><em>{isThesis ? `PhD thesis, ${school}` : p.venue}</em>{p.volume && ` ${p.volume}`}{p.pages && `:${p.pages}`}{` (${p.year})`}{p.specialIssue && <>{' '}·&nbsp;{p.specialIssue} special issue</>}</p>
+    <p class="venue">{inReview && 'Submitted to '}<em>{isThesis ? `PhD thesis, ${school}` : p.venue}</em>{p.volume && ` ${p.volume}`}{p.pages && `:${p.pages}`}{` (${p.year})`}{p.specialIssue && <>{' '}·&nbsp;{p.specialIssue} special issue</>}</p>
 
-    <p class="plinks">
+    {!inReview && <p class="plinks">
       {doiUrl && <a href={doiUrl} target="_blank" rel="noopener noreferrer">DOI</a>}
       {p.arxiv && <a href={`https://arxiv.org/abs/${p.arxiv}`} target="_blank" rel="noopener noreferrer">arXiv</a>}
       {pdf && <a href={pdf} target="_blank" rel="noopener" title={p.pdfVersion}>PDF</a>}
       <button type="button" aria-expanded="false" aria-controls="bibtex" data-bib>BibTeX</button>
-    </p>
-    <div id="bibtex" class="cite" hidden>
+    </p>}
+    {!inReview && <div id="bibtex" class="cite" hidden>
       <pre><code>{p.bibtex}</code></pre>
       <button type="button" class="copy" data-copy>Copy</button>
-    </div>
+    </div>}
   </section>
 
   {p.abstract && (
