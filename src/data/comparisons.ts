@@ -209,4 +209,32 @@ export const comparisons: Record<string, Comparison[]> = {
       source: 'Fig. 5.10 and Section 5.3.1 (case study 9) of the thesis. Left: error against degrees of freedom; right: error against quadrature points.',
     },
   ],
+
+  raval2024linindeplr: [
+    {
+      title: 'Structured refinement can lose linear independence',
+      text:
+        "Case study 0: a Poisson problem with four peaks, bidegree (4, 4). After five steps of structured refinement the mesh carries 348 LR B-splines, while its spline space has dimension 346: the two LR B-splines whose supports are marked in red are combinations of the others. N2S2 and EG refinement rule this out, as they guarantee local linear independence by construction. To the authors' knowledge, this is the first linear dependence reported under automatic, error-driven structured refinement.",
+      figures: [
+        { src: 'cs0-dependent-a', alt: 'Structured LR mesh of bidegree (4, 4) with the support of the first linearly dependent LR B-spline marked in red (Fig. 11b).', width: '15rem' },
+        { src: 'cs0-dependent-b', alt: 'The same mesh with the support of the second linearly dependent LR B-spline marked in red (Fig. 11b).', width: '15rem' },
+      ],
+      source: 'Fig. 11(b), Section 3.1 and Appendix A (case study 0) of the paper.',
+    },
+    {
+      title: 'Degrees of freedom on the four benchmarks',
+      text:
+        'Final LR meshes of bidegree (2, 2). Guaranteeing local linear independence (N2S2), and grading as well (EG), usually costs more degrees of freedom than structured refinement, but the increase is generally moderate and the convergence is substantially similar. In case study 1 the EG mesh is refined less at the finest level, so it has the fewest.',
+      table: {
+        head: ['Final mesh', 'Structured', 'N2S2', 'EG'],
+        rows: [
+          ['One internal layer (case study 1)', '16,267', '17,591', '12,323'],
+          ['Multiple internal layers (case study 2)', '154,348', '222,302', '146,960'],
+          ['Kellogg problem (case study 3)', '125,552', '143,856', '153,440'],
+          ['Advection–diffusion (case study 4)', '50,470', '52,816', '51,676'],
+        ],
+      },
+      source: 'Figs. 13, 16, 20 and 23, Sections 3.2–3.5 and the conclusion of the paper.',
+    },
+  ],
 };

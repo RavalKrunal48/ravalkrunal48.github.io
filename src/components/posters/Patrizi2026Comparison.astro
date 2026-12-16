@@ -2,7 +2,7 @@
 // Poster for Patrizi, Raval, Manni, Speleers, "Comparison of refinement strategies for LR B-splines: Local linear
 // independence and shape regularity" (under review, CMAME). One picture: the paper's case study 2 (Poisson problem
 // with multiple internal layers) refined by the three strategies, Fig. 16 meshes coloured by chunkiness, the
-// properties of Table 1, and the Fig. 17 convergence curves; below, the linear dependence of case study 0 (Fig. 11).
+// properties of Table 1, and the Fig. 17 convergence curves. The paper page adds the details (src/data/comparisons.ts).
 // Assets come from the manuscript (scripts/posters/patrizi2026_figures.py). Two compositions: landscape, and
 // portrait for narrow screens.
 import { getImage } from 'astro:assets';
@@ -11,13 +11,9 @@ import solutionPng from '../../assets/posters/raval2024linindeplr/cs2-solution.p
 import structuredPng from '../../assets/posters/raval2024linindeplr/cs2-structured.png';
 import n2s2Png from '../../assets/posters/raval2024linindeplr/cs2-n2s2.png';
 import egPng from '../../assets/posters/raval2024linindeplr/cs2-eg.png';
-import depAPng from '../../assets/posters/raval2024linindeplr/cs0-dependent-a.png';
-import depBPng from '../../assets/posters/raval2024linindeplr/cs0-dependent-b.png';
 
 const web = async (src: typeof solutionPng) => (await getImage({ src, width: 480, format: 'webp' })).src;
 const solution = await web(solutionPng);
-const depA = await web(depAPng);
-const depB = await web(depBPng);
 const f1 = (v: number) => +v.toFixed(1);
 
 // The three strategies in the order of Table 1, with their Fig. 16 mesh, dof, Fig. 17 curve colour and Table 1 row
@@ -72,11 +68,11 @@ const T = { mx: [14, 140, 266], ms: 120, bar: [14, 386] as const };
 const pT = plot(62, 610, 318, 170);
 const aT = [arrow(200, 206, 200, 232), arrow(200, 560, 200, 586)];
 
-const summary = 'Poster. A Poisson problem with two circular layers and a sharp internal layer is solved with LR B-splines refined by three strategies. Structured refinement: 154,348 degrees of freedom, square boxes, but no guarantee of linear independence. N2S2: 222,302, locally linearly independent but with narrow boxes. Effective grading: 146,960, locally linearly independent, shape regular and graded. The maximum error falls in the same way for all three. Below: with bidegree 4, structured refinement produced 348 LR B-splines in a spline space of dimension 346, so two of them are combinations of the others.';
+const summary = 'Poster. A Poisson problem with two circular layers and a sharp internal layer is solved with LR B-splines refined by three strategies. Structured refinement: 154,348 degrees of freedom, square boxes, but no guarantee of linear independence. N2S2: 222,302, locally linearly independent but with narrow boxes. Effective grading: 146,960, locally linearly independent, shape regular and graded. The maximum error falls in the same way for all three.';
 ---
 <figure class="poster">
   {/* ------------------------------------------------ landscape ------------------------------------------------ */}
-  <svg class="wide" viewBox="0 0 1000 590" role="img" aria-label={summary}>
+  <svg class="wide" viewBox="0 0 1000 380" role="img" aria-label={summary}>
     <defs>
       <linearGradient id="chunk-w" x1="0" x2="1" y1="0" y2="0">
         {stops.map(([t, c]) => <stop offset={String(t)} stop-color={c} />)}
@@ -129,17 +125,10 @@ const summary = 'Poster. A Poisson problem with two circular layers and a sharp 
     <text class="t cap" x="451" y="372" text-anchor="middle">final LR meshes, three refinement strategies</text>
     <text class="t cap" x={W.px + W.pw / 2} y="372" text-anchor="middle">similar accuracy</text>
 
-    {/* linear dependence: case study 0 */}
-    <path class="rule" d="M0 398H1000" />
-    <image href={depA} x="0" y="424" width="146" height="146" />
-    <image href={depB} x="156" y="424" width="146" height="146" />
-    <text class="t" x="330" y="450">structured refinement can lose linear independence</text>
-    <text class="t sm m" x="330" y="474">bidegree (4, 4): 348 LR B-splines in a spline space of dimension 346</text>
-    <text class="t sm m" x="330" y="494">red: the supports of the two that are combinations of the others</text>
   </svg>
 
   {/* ------------------------------------------------ portrait ------------------------------------------------- */}
-  <svg class="tall" viewBox="0 0 400 1150" role="img" aria-label={summary}>
+  <svg class="tall" viewBox="0 0 400 852" role="img" aria-label={summary}>
     <defs>
       <linearGradient id="chunk-t" x1="0" x2="1" y1="0" y2="0">
         {stops.map(([t, c]) => <stop offset={String(t)} stop-color={c} />)}
@@ -189,21 +178,10 @@ const summary = 'Poster. A Poisson problem with two circular layers and a sharp 
     <text class="t sm m" x="221" y="816" text-anchor="middle">degrees of freedom</text>
     <text class="t cap" x="200" y="842" text-anchor="middle">similar accuracy</text>
 
-    <path class="rule" d="M0 864H400" />
-    <text class="t sm" x="200" y="890" text-anchor="middle">structured refinement can lose linear independence</text>
-    <image href={depA} x="14" y="902" width="180" height="180" />
-    <image href={depB} x="206" y="902" width="180" height="180" />
-    <text class="t xs m" x="200" y="1106" text-anchor="middle">bidegree (4, 4): 348 LR B-splines in a spline space of dimension 346</text>
-    <text class="t xs m" x="200" y="1124" text-anchor="middle">red: the supports of the two that are combinations of the others</text>
   </svg>
-  <figcaption>
-    Case study 2 of the paper: a Poisson problem with two circular layers and a sharp internal layer, bi-quadratic
-    LR B-splines refined until the finest mesh spacing reaches h = 1/2<sup>11</sup>. Meshes, degrees of freedom and errors are the
-    paper's (Figs. 15–17), and the dots are its Table 1. Box colours give the chunkiness: 2√2 for squares, 2√5 for 2 : 1
-    rectangles, more for narrower boxes; N<sub>2</sub>S<sub>2</sub> reaches 2√257 here. Bottom: case study 0 (Fig. 11),
-    bidegree (4, 4), where structured refinement gave 348 LR B-splines in a spline space of dimension 346; red marks
-    the supports of the two that are combinations of the others.
-  </figcaption>
+  <figcaption>Case study 2 of the paper: a Poisson problem with two circular layers and a sharp internal layer, bi-quadratic
+    LR B-splines. Meshes, degrees of freedom and errors are the paper's (Figs. 15–17), the dots are its Table 1, and box
+    colours give the chunkiness (2√2 for squares, larger for narrower boxes).</figcaption>
 </figure>
 
 <style>
@@ -231,7 +209,6 @@ const summary = 'Poster. A Poisson problem with two circular layers and a sharp 
   .grid { stroke: var(--line); stroke-width: .8; }
   .axis { fill: none; stroke: var(--muted); stroke-width: 1; }
   .curve { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
-  .rule { stroke: var(--line); stroke-width: 1; }
   .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
   .arrow-head { fill: var(--muted); }
 </style>

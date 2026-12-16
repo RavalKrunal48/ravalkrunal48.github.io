@@ -7,12 +7,13 @@ from the submitted manuscript itself.
   cs2-n2s2.png
   cs2-eg.png
   cs0-dependent-a.png   case study 0, Fig. 11(b): structured mesh, p = (4, 4); each panel marks in red the support
-  cs0-dependent-b.png   of one of the two LR B-splines that are combinations of the others
+  cs0-dependent-b.png   of one of the two LR B-splines that are combinations of the others; written to the
+                        comparisons folder (third argument) for the paper page
   figures.json          Fig. 17 convergence curves as (log10 dof, log10 L-infinity error) read from the PDF's
                         vector paths, and the chunkiness colour bar of Figs. 9-23 (colour stops, sampled)
 
 Usage (packages pymupdf, numpy, pillow):
-    python scripts/posters/patrizi2026_figures.py <manuscript.pdf> src/assets/posters/raval2024linindeplr
+    python scripts/posters/patrizi2026_figures.py <manuscript.pdf> src/assets/posters/raval2024linindeplr src/assets/comparisons/raval2024linindeplr
 """
 import io, json, os, sys
 import numpy as np
@@ -20,7 +21,9 @@ import pymupdf
 from PIL import Image
 
 pdf, out = sys.argv[1], sys.argv[2]
+cmp_out = sys.argv[3] if len(sys.argv) > 3 else out
 os.makedirs(out, exist_ok=True)
+os.makedirs(cmp_out, exist_ok=True)
 doc = pymupdf.open(pdf)
 
 
@@ -66,7 +69,7 @@ top.resize((640, round(640 * top.height / top.width)), Image.LANCZOS).save(os.pa
 dep = panels(render(17, (215, 98, 530, 265), 600))
 assert len(dep) == 2, len(dep)
 for name, im in zip(('a', 'b'), dep):
-    im.resize((600, round(600 * im.height / im.width)), Image.LANCZOS).save(os.path.join(out, f'cs0-dependent-{name}.png'), optimize=True)
+    im.resize((600, round(600 * im.height / im.width)), Image.LANCZOS).save(os.path.join(cmp_out, f'cs0-dependent-{name}.png'), optimize=True)
 
 # Fig. 17: convergence curves from the vector paths. Axes calibrated on the tick grid lines:
 # y = 533.3 at 1e-5 ... 382.0 at 1e1 (25.217 per decade); x = 241.4 at 1e3, 302.1 at 1e4, 362.9 at 1e5.

@@ -69,7 +69,7 @@ const table = (t: NonNullable<Comparison['table']>) => {
             {c.legend.items.map((it) => <span class="key"><i style={`background: ${it.color}`} />{it.label}</span>)}
           </p>
         )}
-        {c.methods && c.table && <Fragment set:html={table(c.table)} />}
+        {(c.methods || !c.figures) && c.table && <Fragment set:html={table(c.table)} />}
 
         {c.figures && (
           <div class="pair">
