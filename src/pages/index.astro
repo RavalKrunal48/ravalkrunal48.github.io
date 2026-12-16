@@ -18,6 +18,12 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const me = profile.name;
 
+// Publications in two groups, each newest first
+const pubGroups = [
+  { title: 'Peer-reviewed journal articles', items: published.filter((p) => p.type === 'article') },
+  { title: 'Thesis', items: published.filter((p) => p.type === 'phdthesis') },
+];
+
 const sections = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
@@ -97,8 +103,10 @@ const sections = [
 
       <section id="publications">
         <h2 class="sec">Publications</h2>
+        {pubGroups.map((g, gi) => (<>
+        <h3 class:list={['sub', { first: gi === 0 }]}>{g.title}</h3>
         <ol class="pubs">
-          {published.map((p) => {
+          {g.items.map((p) => {
             const Flow = designed[p.key];
             const tiles = !Flow && !!posters[p.key];
             return (
@@ -106,7 +114,7 @@ const sections = [
               {tiles ? <Poster id={p.key} title={p.title} /> : !Flow && <p class="when">{p.year}</p>}
               <div>
                 {(tiles || Flow) && <p class="when kicker">{p.year} · {kind(p)}</p>}
-                <h3><a class="title" href={pageUrl(p)} set:html={keep(esc(p.title))} /></h3>
+                <h4><a class="title" href={pageUrl(p)} set:html={keep(esc(p.title))} /></h4>
                 <p class="authors">
                   {p.authors.map((a, i) => (
                     <>{a === me ? <strong>{a}</strong> : a}{i < p.authors.length - 1 ? ', ' : ''}</>
@@ -130,6 +138,7 @@ const sections = [
             );
           })}
         </ol>
+        </>))}
         <h3 class="sub">In preparation</h3>
         <ul class="drafts">
           {drafts.map((p) => (
@@ -262,7 +271,7 @@ const sections = [
   @media (max-width: 899.98px) { .pub.has-poster { grid-template-columns: 1fr; } .pub.has-poster > div { order: -1; } }
   .pub .when { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
   @media (max-width: 639.98px) { .pub { grid-template-columns: 1fr; gap: .3rem; } .pub .when { font-size: 1.1rem; } }
-  .pub h3 { font-size: 1.15rem; font-weight: 650; line-height: 1.4; }
+  .pub h4 { margin: 0; color: var(--text); text-wrap: balance; font-size: 1.15rem; font-weight: 650; line-height: 1.4; }
   .pub .title { color: var(--text); border: 0; }
   .pub .title:hover { color: var(--accent); }
   .authors { margin: .4rem 0 0; font-size: .95rem; }
