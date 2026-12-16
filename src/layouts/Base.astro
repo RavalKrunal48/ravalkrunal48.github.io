@@ -25,8 +25,10 @@ const person = {
   knowsAbout: profile.knowsAbout,
   sameAs: profile.socials.filter((s) => s.href.startsWith('https://')).map((s) => s.href),
 };
+// WebSite gives Google the site name to show above results (otherwise it falls back to "GitHub")
+const website = { '@type': 'WebSite', '@id': `${Astro.site}#website`, name: profile.name, url: String(Astro.site) };
 const jsonLd = isHome
-  ? { '@context': 'https://schema.org', '@type': 'ProfilePage', url: String(canonical), mainEntity: person }
+  ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'ProfilePage', url: String(canonical), mainEntity: person }, website] }
   : { '@context': 'https://schema.org', ...person };
 ---
 <!doctype html>
@@ -43,6 +45,7 @@ const jsonLd = isHome
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" /><!-- Google Search does not take SVG icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="google-site-verification" content="C4V-AMZMaY0bkaSb7vfB9yqJRZaPaaQOg3YbVwtEYwg" />
